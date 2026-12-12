@@ -5,7 +5,7 @@
   "license": "MIT",
   "type": "module",
   "engines": {
-    "node": ">=24.22.1 <25"
+    "node": ">=24.24.0 <25"
   },
   "scripts": {
     "dev": "vite",
@@ -48,45 +48,41 @@
     "architecture:check": "node scripts/check-architecture.mjs"
   },
   "dependencies": {
-    "@hono/zod-openapi": "1.6.3",
-    "@tanstack/react-query": "5.107.1",
+    "@hono/zod-openapi": "1.6.4",
+    "@tanstack/react-query": "5.108.7",
     "entities": "9.0.0",
     "graphology": "0.26.0",
     "graphology-layout-forceatlas2": "0.10.1",
-    "hono": "4.13.18",
+    "hono": "5.0.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "react-router-dom": "7.18.5",
+    "react-router-dom": "7.18.7",
     "sigma": "3.0.3",
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@babel/parser": "8.1.2",
-    "@biomejs/biome": "2.6.7",
-    "@cloudflare/vite-plugin": "1.69.1",
-    "@cloudflare/workers-types": "5.20261114.1",
-    "@playwright/test": "1.65.1",
-    "@testing-library/jest-dom": "7.0.1",
+    "@babel/parser": "8.1.7",
+    "@biomejs/biome": "2.6.10",
+    "@cloudflare/vite-plugin": "1.72.2",
+    "@cloudflare/workers-types": "5.20261210.1",
+    "@playwright/test": "1.66.0",
+    "@testing-library/jest-dom": "8.0.0",
     "@testing-library/react": "16.3.3",
-    "@types/node": "24.19.2",
-    "@types/react": "19.3.0",
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
-    "@vitejs/plugin-react": "6.3.0",
-    "@vitest/coverage-v8": "5.1.0",
-    "jsdom": "31.0.1",
+    "@vitejs/plugin-react": "6.3.1",
+    "@vitest/coverage-v8": "5.1.2",
+    "jsdom": "31.2.0",
+    "miniflare": "5.20261208.1",
     "typescript": "7.0.2",
-    "vite": "8.3.8",
-    "vitest": "5.1.0",
-    "wrangler": "4.162.0"
-  },
-  "overrides": {
-    "miniflare": {
-      "sharp": "0.35.5"
-    }
+    "vite": "8.4.2",
+    "vitest": "5.1.2",
+    "wrangler": "4.173.1"
   },
   "allowScripts": {
     "esbuild@0.28.2": true,
-    "workerd@1.20261110.1": true,
-    "workerd@1.20261113.1": true
+    "workerd@1.20261201.1": true,
+    "workerd@1.20261208.1": true
   }
 }

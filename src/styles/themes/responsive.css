@@ -36,11 +36,11 @@
       padding-inline: 12px;
     }
 
-    .sidebar .brand > span:last-child,
     .sidebar-device,
-    .side-nav a b,
     .side-nav-action b,
+    .side-nav a b,
     .sidebar-user > span:nth-child(2),
+    .sidebar .brand > span:last-child,
     .dark-lab-mark {
       display: none;
     }
@@ -58,6 +58,7 @@
     }
   }
 
+  /* Landing */
   @media (max-width: 720px) {
     .landing {
       padding: 0;
@@ -166,7 +167,10 @@
       border-top: 1px solid var(--ctl-line);
       border-left: 0;
     }
+  }
 
+  /* Application */
+  @media (max-width: 720px) {
     .app-shell {
       display: block;
       padding: 0 0 73px;
@@ -205,14 +209,14 @@
       border: 0;
     }
 
-    .side-nav a span,
-    .side-nav-action span {
+    .side-nav-action span,
+    .side-nav a span {
       width: 25px;
       height: 24px;
     }
 
-    .side-nav a b,
-    .side-nav-action b {
+    .side-nav-action b,
+    .side-nav a b {
       display: block;
       font-size: 0.59rem;
     }

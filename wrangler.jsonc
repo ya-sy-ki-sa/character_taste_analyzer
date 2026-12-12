@@ -2,7 +2,7 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "character-taste-lab-v2",
   "main": "worker/index.ts",
-  "compatibility_date": "2026-09-03",
+  "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "./dist/client",
     "not_found_handling": "single-page-application",
@@ -98,6 +98,7 @@
         "OPENAI_FLEX_ENABLED": "false",
         "MODERATION_PROVIDER": "fake",
         "MODERATION_MODEL": "fake-v1",
+        "AI_GATEWAY_GATEWAY_ID": "",
         "GENERATION_JEV_MODE": "off",
         "JEV_PROVIDER": "replay",
         "EMBEDDING_PROVIDER": "fake",

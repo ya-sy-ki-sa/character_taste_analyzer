@@ -32,6 +32,16 @@ OpenAPI・JSON Schema・プロンプト情報の出力先は [contracts/generate
 
 ## 依存の脆弱性確認
 
+[CI](../.github/workflows/verify.yml) はプルリクエストと main への push で、`npm ci` の直後に `npm audit --audit-level=high --include=dev` を実行します。開発依存も含めて監査し、High または Critical の指摘があると失敗します。Low と Moderate もログに表示されます。[Dependabot](../.github/dependabot.yml) は npm と GitHub Actions の更新を毎週確認します。
+
+### 2026-12-12 の設定見直し
+
+[文書取得テスト](../tests/provenance-document.test.ts) は開発依存に明記した安定版 Miniflare を使い、[wrangler.jsonc](../wrangler.jsonc) から `compatibility_date` を読み込みます。Vite プラグイン 1.72.2 が内部で使う Miniflare はベータ版です。両方の Miniflare が Sharp 0.35.5 を指定するようになったため、下記の一時的な上書きを削除しました。
+
+[互換性日付の変更](https://developers.cloudflare.com/workers/configuration/compatibility-flags/)を確認する際は、`npm ls workerd` で Wrangler と Vite プラグインの両方が使うランタイムの版を確認し、両方で検証できる日付を選びます。
+
+### 2026-10-07 の更新記録
+
 2026-10-07にnpmの監査と公開アドバイザリ、最新公開版を照合しました。更新前の `npm audit` は7件（高4・中3）、`npm audit --omit=dev` はHonoの1件で、更新後は両方0件です。件数は依存パッケージ単位で、同じ間接依存に由来する親パッケージの指摘も含みます。
 
 | 更新対象 | 更新前 | 更新後 |
@@ -45,7 +55,7 @@ OpenAPI・JSON Schema・プロンプト情報の出力先は [contracts/generate
 
 Honoの[JSX境界でのエスケープ不備](https://github.com/honojs/hono/security/advisories/GHSA-hxh3-vqpv-xpqv)、Undiciの[TLS検証オプション欠落](https://github.com/advisories/GHSA-w293-vg96-wgc3)などを修正版へ更新しました。Hono JSXのSSRは本アプリでは使用していません。Node.jsの同梱依存はnpmの監査対象外のため、[24.21.0のUndici 7.29.1への更新](https://nodejs.org/en/blog/release/v24.21.0)も確認しました。
 
-最新Miniflare `5.20261006.0-alpha` もSharp `0.35.4` を固定しているため、`package.json` の `overrides.miniflare.sharp` だけを[修正版0.35.5](https://github.com/lovell/sharp/security/advisories/GHSA-wq5f-xc86-pv6w)へ指定しました。親パッケージが修正版を採用した時点で、この指定を除去して再監査してください。`source-map-js` は[修正版1.2.2](https://github.com/advisories/GHSA-68fv-2mgg-jv7q)へ、既存の親パッケージの許容範囲内でlockfileを更新しました。npmのインストールスクリプトは、確認済みのesbuild `0.28.1` とworkerd `1.20261006.1` の版だけを `allowScripts` へ記録しました。
+当時のMiniflare `5.20261006.0-alpha` もSharp `0.35.4` を固定しているため、`package.json` の `overrides.miniflare.sharp` だけを[修正版0.35.5](https://github.com/lovell/sharp/security/advisories/GHSA-wq5f-xc86-pv6w)へ指定しました。`source-map-js` は[修正版1.2.2](https://github.com/advisories/GHSA-68fv-2mgg-jv7q)へ、既存の親パッケージの許容範囲内でlockfileを更新しました。npmのインストールスクリプトは、確認済みのesbuild `0.28.1` とworkerd `1.20261006.1` の版だけを `allowScripts` へ記録しました。
 
 依存更新後は `npm ci` でlockfileからの再現、`npm audit` と `npm audit --omit=dev` で既知の指摘、ライセンス一覧と `npm run verify` で互換性を確認します。監査結果は確認時点の公開情報に限ります。
 

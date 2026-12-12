@@ -45,6 +45,15 @@
     background: var(--ctl-text-primary);
   }
 
+  .empty-icon,
+  .settings-icon,
+  .entry-symbol,
+  .reading-grid article > span {
+    border: 1px solid var(--ctl-metal-line);
+    border-radius: 50%;
+    background: var(--ctl-lens);
+  }
+
   .brand > span:last-child {
     gap: 5px;
   }
@@ -280,9 +289,7 @@
     background: var(--ctl-chassis);
   }
 
-  .segmented button,
-  .segmented button.active,
-  .dark-lab-theme .segmented button.active {
+  .segmented button {
     min-height: 42px;
     border: 0;
     border-radius: 0;
@@ -368,13 +375,6 @@
     font-weight: 500;
   }
 
-  .modal > .stack-form,
-  .modal > form,
-  .modal > .character-sheet,
-  .modal > div:not(.modal-backdrop-dismiss) {
-    padding: 22px;
-  }
-
   .credential-box,
   .review-summary > div,
   .assertion-list > article,
@@ -389,17 +389,15 @@
     border-radius: 1px;
   }
 
-  .credential-box {
-    border: 1px solid var(--ctl-metal-line);
-    background: var(--ctl-lens);
+  .modal > .stack-form,
+  .modal > form,
+  .modal > .character-sheet,
+  .modal > div:not(.modal-backdrop-dismiss) {
+    padding: 22px;
   }
 
-  .empty-icon,
-  .settings-icon,
-  .entry-symbol,
-  .reading-grid article > span {
+  .credential-box {
     border: 1px solid var(--ctl-metal-line);
-    border-radius: 50%;
     background: var(--ctl-lens);
   }
 

@@ -55,8 +55,8 @@
     border-radius: 0;
   }
 
-  .side-nav a span,
-  .side-nav-action span {
+  .side-nav-action span,
+  .side-nav a span {
     width: 27px;
     height: 27px;
     color: var(--ctl-structure);

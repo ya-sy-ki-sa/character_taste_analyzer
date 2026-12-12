@@ -90,15 +90,6 @@
   .channel-accordion summary::-webkit-details-marker {
     display: none;
   }
-  .channel-accordion summary > span:first-child {
-    display: grid;
-    gap: 2px;
-  }
-  .channel-accordion summary small {
-    color: var(--ctl-text-muted);
-    font-size: 0.78rem;
-    font-weight: 450;
-  }
   .channel-accordion-count {
     flex: none;
     color: var(--ctl-signal);
@@ -241,11 +232,6 @@
     border: 1px solid var(--ctl-line);
     border-radius: 8px;
   }
-  .customization-comparison section > span {
-    color: var(--ctl-text-muted);
-    font-size: 0.68rem;
-    font-weight: 700;
-  }
   .customization-comparison section > p {
     color: var(--ctl-text-primary);
     font-size: 0.86rem;
@@ -318,11 +304,6 @@
     display: grid;
     gap: 5px;
   }
-  .review-edit-form label > span {
-    color: var(--ctl-text-muted);
-    font-size: 0.7rem;
-    font-weight: 700;
-  }
   .review-edit-form input,
   .review-edit-form textarea,
   .review-edit-form select {
@@ -351,10 +332,6 @@
     cursor: pointer;
     font-size: 0.75rem;
     font-weight: 700;
-  }
-  .evidence-disclosure > summary:hover {
-    text-decoration: underline;
-    text-underline-offset: 3px;
   }
   .evidence-close-label,
   .evidence-disclosure[open] .evidence-open-label {
@@ -447,5 +424,28 @@
   .section-help.understanding-information {
     font-size: 14px;
     line-height: 1.7;
+  }
+  .customization-comparison section > span {
+    color: var(--ctl-text-muted);
+    font-size: 0.68rem;
+    font-weight: 700;
+  }
+  .review-edit-form label > span {
+    color: var(--ctl-text-muted);
+    font-size: 0.7rem;
+    font-weight: 700;
+  }
+  .channel-accordion summary > span:first-child {
+    display: grid;
+    gap: 2px;
+  }
+  .channel-accordion summary small {
+    color: var(--ctl-text-muted);
+    font-size: 0.78rem;
+    font-weight: 450;
+  }
+  .evidence-disclosure > summary:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
 }

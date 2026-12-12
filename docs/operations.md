@@ -4,7 +4,7 @@
 
 ## ローカル起動
 
-Node.js 24.22.1以上の24系とnpmを使用します。nvmを利用する場合は、リポジトリ直下で `nvm install`、`nvm use` を実行してください。24.22.1はセキュリティ修正とUndici 7.30.1を同梱します。[Node.jsのリリース情報](https://nodejs.org/en/blog/release/v24.22.1/)を参照してください。
+Node.js 24.24.0以上の24系とnpmを使用します。nvmを利用する場合は、リポジトリ直下で `nvm install`、`nvm use` を実行してください。24.24.0はセキュリティリリースで、Undici 7.30.4を同梱します。[Node.jsのリリース情報](https://nodejs.org/en/blog/release/v24.24.0/)を参照してください。
 
 ```bash
 npm ci

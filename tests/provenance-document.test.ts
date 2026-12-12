@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { Miniflare } from "miniflare";
 import { build } from "vite";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -117,7 +118,7 @@ describe("verification-only source documents", () => {
         {
           config: {
             name: "document-parser-test",
-            compatibilityDate: "2026-09-01",
+            compatibilityDate: JSON.parse(readFileSync("wrangler.jsonc", "utf8")).compatibility_date,
             manifest: {
               mainModule: "index.js",
               modules: {

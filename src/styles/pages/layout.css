@@ -17,14 +17,14 @@
     text-align: left;
     text-decoration: none;
   }
-  .side-nav a span,
-  .side-nav-action span {
+  .side-nav-action span,
+  .side-nav a span {
     display: grid;
     place-items: center;
     font-size: 1.15rem;
   }
-  .side-nav a b,
-  .side-nav-action b {
+  .side-nav-action b,
+  .side-nav a b {
     font-size: 0.86rem;
   }
   .sidebar-user {

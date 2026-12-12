@@ -57,11 +57,6 @@
     font-weight: 500;
     line-height: 1.5;
   }
-  .status-verdict > p:not(.eyebrow) {
-    margin-top: 13px;
-    color: var(--ctl-text-muted);
-    font-size: 0.84rem;
-  }
   .status-verdict > span {
     display: block;
     margin-top: 20px;
@@ -95,6 +90,10 @@
     margin-top: 9px;
     font-weight: 800;
   }
+  .quality-count span {
+    margin-top: 6px;
+    font-weight: 800;
+  }
   .status-metrics small {
     margin-top: 3px;
     font-size: 0.7rem;
@@ -113,10 +112,6 @@
     font-family: Georgia, "Yu Mincho", serif;
     font-size: clamp(2rem, 4vw, 3.4rem);
     font-weight: 500;
-  }
-  .status-section-heading > p:last-child:not(.eyebrow) {
-    margin-top: 13px;
-    color: var(--ctl-text-muted);
   }
   .capability-grid {
     display: grid;
@@ -165,9 +160,6 @@
     gap: 19px;
     padding: 21px 0;
     border-bottom: 1px solid var(--ctl-line);
-  }
-  .status-flow li:first-child {
-    padding-top: 0;
   }
   .status-flow li > span {
     color: var(--ctl-signal);
@@ -283,6 +275,9 @@
     padding: 16px 15px 16px 35px;
     border-bottom: 1px solid var(--ctl-line);
   }
+  .status-flow li:first-child {
+    padding-top: 0;
+  }
   .status-boundary > ul li::before {
     position: absolute;
     left: 4px;
@@ -307,11 +302,6 @@
   .status-quality h2 {
     color: white;
   }
-  .status-quality p:last-child {
-    max-width: 700px;
-    margin-top: 13px;
-    color: #d7d0dc;
-  }
   .quality-count {
     display: grid;
     min-width: 190px;
@@ -323,10 +313,6 @@
     font:
       500 4.3rem / 1 Georgia,
       serif;
-  }
-  .quality-count span {
-    margin-top: 6px;
-    font-weight: 800;
   }
   .quality-count small {
     color: #aaa1b1;
@@ -343,5 +329,19 @@
   .status-footer > p {
     color: var(--ctl-text-muted);
     font-size: 0.82rem;
+  }
+  .status-quality p:last-child {
+    max-width: 700px;
+    margin-top: 13px;
+    color: #d7d0dc;
+  }
+  .status-verdict > p:not(.eyebrow) {
+    margin-top: 13px;
+    color: var(--ctl-text-muted);
+    font-size: 0.84rem;
+  }
+  .status-section-heading > p:last-child:not(.eyebrow) {
+    margin-top: 13px;
+    color: var(--ctl-text-muted);
   }
 }

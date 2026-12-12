@@ -21,6 +21,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - run: npm audit --audit-level=high --include=dev
       - run: npx playwright install --with-deps chromium firefox webkit
       - name: Generate ephemeral E2E auth pepper
         run: echo "AUTH_PEPPER=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
