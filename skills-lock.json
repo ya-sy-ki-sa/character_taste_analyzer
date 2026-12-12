@@ -1,35 +1,40 @@
 {
-  "version": 1,
   "skills": {
     "cloudflare": {
-      "source": "cloudflare/skills",
-      "sourceType": "github",
+      "commit": "a1a43d22585ad23bc4e51dc45dd70be030315939",
+      "computedHash": "7c4edc8f7e4896325dc5ef8556c22b69003de5ab841d240988365159f75c8007",
       "skillPath": "skills/cloudflare/SKILL.md",
-      "computedHash": "c9b25ff6c3be26e74162e7df183990f8ee76ad6d1ee37d9ca50b4dd23cb06ad1"
+      "source": "cloudflare/skills",
+      "sourceType": "github"
     },
     "turnstile-spin": {
-      "source": "cloudflare/skills",
-      "sourceType": "github",
+      "commit": "a1a43d22585ad23bc4e51dc45dd70be030315939",
+      "computedHash": "2ec8b83caaba227444d0247df7b119a1beebff034472e1aebb511b28659d5adb",
       "skillPath": "skills/turnstile-spin/SKILL.md",
-      "computedHash": "62a5165f9a3a8c92561351529c3c4fd0d0777ad2f2c873494aed6113e024dba1"
+      "source": "cloudflare/skills",
+      "sourceType": "github"
     },
     "typesafe-ai": {
-      "source": "typesafe-ai/skills",
-      "sourceType": "github",
+      "commit": "302eea662c54bca6730873fe245bec1d69ebc23d",
+      "computedHash": "a6d55f954bdee91ffcb208c42fe31cfba71594bc4d6bf63c0fed22bdb81df3d9",
       "skillPath": "skills/typesafe-ai/SKILL.md",
-      "computedHash": "9cd84c5e535dec8dec59917c110f9c00b4a61faadb86b432ec7e41051170af12"
+      "source": "typesafe-ai/skills",
+      "sourceType": "github"
     },
     "workers-best-practices": {
-      "source": "cloudflare/skills",
-      "sourceType": "github",
+      "commit": "a1a43d22585ad23bc4e51dc45dd70be030315939",
+      "computedHash": "7f941bbc549454872a4c7c261bf75a1ef7aaa69666bc85cec91e97cf40c11cc6",
       "skillPath": "skills/workers-best-practices/SKILL.md",
-      "computedHash": "61834fa098e16280aae54e584f5a16e047391790b1e1e4995c0e9a111d6d75c3"
+      "source": "cloudflare/skills",
+      "sourceType": "github"
     },
     "wrangler": {
-      "source": "cloudflare/skills",
-      "sourceType": "github",
+      "commit": "a1a43d22585ad23bc4e51dc45dd70be030315939",
+      "computedHash": "182e370d8c26e6bcb896a57a63e6cab006b253b9278cc3515f7b9db2c4d07661",
       "skillPath": "skills/wrangler/SKILL.md",
-      "computedHash": "4d247a243fec7e23f1247976e0e491520cb0feb397c5477022551e7b4f5cdd93"
+      "source": "cloudflare/skills",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }

@@ -9,6 +9,7 @@ React SPAとAPIを同じWorkerで配信します。D1が保存データの正本
 | テーブル・制約 | [database/migrations](../database/migrations) | Wrangler、結合テスト、評価 |
 | 通常版・dark版の属性 | [shared/catalogs](../shared/catalogs) | migrationsのseed SQL、[語彙一覧](generated/ontology.md) |
 | HTTP API | [worker/routes](../worker/routes) のOpenAPIHono登録 | [OpenAPI](../contracts/generated/openapi.json) |
+| WorkerのBindingとランタイム | [wrangler.jsonc](../wrangler.jsonc) とWorkflowの実装 | `npm run types:generate` で生成し、[アプリ環境型](../worker/types.ts)で利用 |
 | 外部入力・出力 | [shared/contracts](../shared/contracts) のZod定義 | TypeScript型、公開JSON Schema |
 | プロンプト | [worker/llm/prompts](../worker/llm/prompts) とregistry | バージョン・ハッシュ一覧 |
 | 評価ケース | [evaluation/cases.ts](../evaluation/cases.ts)、[fixtures](../evaluation/fixtures) | 単体・結合テスト、評価CLI |

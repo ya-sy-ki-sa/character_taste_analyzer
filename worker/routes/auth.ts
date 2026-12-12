@@ -25,7 +25,7 @@ export function createAuthRoutes() {
     }),
     async (context) => {
       const input = context.req.valid("json");
-      await verifyTurnstile(context.env, input.turnstileToken, context.req.header("CF-Connecting-IP"));
+      await verifyTurnstile(context.env, input.turnstileToken, "signup", context.req.header("CF-Connecting-IP"));
       const key = requireIdempotencyKey(context.req.header("Idempotency-Key") || input.idempotencyKey);
       const { result, status } = await registerAccount(context.env, input, key);
       return context.json(data(result, registrationResultSchema), status);
@@ -64,7 +64,7 @@ export function createAuthRoutes() {
     }),
     async (context) => {
       const input = context.req.valid("json");
-      await verifyTurnstile(context.env, input.turnstileToken, context.req.header("CF-Connecting-IP"));
+      await verifyTurnstile(context.env, input.turnstileToken, "login", context.req.header("CF-Connecting-IP"));
       const { result, token, maxAge } = await startSession(context.env, input);
       context.header("Set-Cookie", sessionCookie(token, maxAge, context.env.ENVIRONMENT));
       return context.json(data(result, meResponseSchema), 200);

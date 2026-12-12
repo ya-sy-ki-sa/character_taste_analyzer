@@ -8,6 +8,7 @@ Node.js 24.24.0以上の24系とnpmを使用します。nvmを利用する場合
 
 ```bash
 npm ci
+npm run types:generate
 cp .dev.vars.example .dev.vars
 # AUTH_PEPPERを十分に長いランダム値へ変更
 npm run db:migrate:local
@@ -82,6 +83,12 @@ EmbeddingはLLMと独立した`EmbeddingProvider` Portを使います。local/pr
 
 Providerのcapacity／429は`PROVIDER_CAPACITY_EXHAUSTED`、接続不能は`EXTERNAL_PROVIDER_UNAVAILABLE`としてJobへ保存します。retryable failureだけが、明示設定した`LLM_FALLBACK_PROVIDER`の対象です。
 
+## Workersの型とTurnstile
+
+[Wranglerの型生成](https://developers.cloudflare.com/workers/languages/typescript/)を `npm run typecheck` の先頭で行います。設定やWorkflowを変更してエディタに反映したい場合は `npm run types:generate` を実行します。`.wrangler/worker-configuration.d.ts` はGit管理外です。Secret、アプリ独自の選択肢、テスト用の最小インターフェースは [worker/types.ts](../worker/types.ts) で管理します。
+
+Turnstileの公開キー `VITE_TURNSTILE_SITE_KEY` はViteのビルド環境、対応する `TURNSTILE_SECRET` はWorkerのSecretに登録します。各環境のウィジェット許可ドメインと `APP_ORIGIN` のホストを一致させます。[Siteverify](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/)の成功、ホスト名、操作名（登録は `signup`、ログインは `login`）を照合します。旧画面を開いたままの場合は公開後に再読み込みしてください。トークンは使い切りです。期限切れや送信失敗後は再取得し、読込に失敗した場合は「ボット確認を再試行」を使います。専用E2Eは公開キーを空にし、localのReplay／Fakeで外部通信を省略します。
+
 ## Cloudflareへ配置する前に
 
 1. staging／production用D1・private R2 bucket・Workflowを作成し、`wrangler.jsonc`のplaceholderを差し替える。
@@ -91,6 +98,19 @@ Providerのcapacity／429は`PROVIDER_CAPACITY_EXHAUSTED`、接続不能は`EXTE
 5. `npm run db:migrate:staging`、`npm run deploy:staging`で検証してからproductionへ進める。
 
 DB資産の再配置ではDDL・属性ID・保存データを変更しません。既存環境への適用やデプロイは別作業です。`db:migrate:remote` はproductionへ適用するコマンドであり、ローカル検証には使用しません。
+
+### ビルドと公開
+
+[Cloudflare Viteプラグイン](https://developers.cloudflare.com/workers/vite-plugin/reference/cloudflare-environments/)ではビルド時に `CLOUDFLARE_ENV` で環境を選びます。各ビルドでローカル秘密ファイルを除去し、[公開前チェック](../scripts/check-deploy-config.mjs)で生成されたWorker名、環境、origin、互換日、D1、R2、Workflowと配信ファイルを確認します。stagingの `ENVIRONMENT` は `preview` です。
+
+| 環境 | ビルド | 公開まで実行する場合 |
+| --- | --- | --- |
+| staging | `npm run build:staging` | `npm run deploy:staging` |
+| production | `npm run build:production` | `npm run deploy:production` |
+
+公開せずに確認する場合は、対象のビルド直後に `npx wrangler deploy --dry-run` を実行します。次のビルドで `.wrangler/deploy/config.json` の参照先が更新されます。通常の `npm run build` はローカル用です。
+
+Workers Buildsの本番用設定はBuild commandを `npm run build:production`、Deploy commandを `npx wrangler deploy` に揃えます。ビルドしたWorkerと静的資産を一緒に公開するため、公開時の `--env production --config wrangler.jsonc` は外します。管理画面側の設定はGitとは別に管理されます。APIからの[トリガー更新](https://developers.cloudflare.com/api/builds/triggers/methods/edit/)には `Workers CI Write` 権限が必要です。変更後に対象ブランチが `main` のままで、上記2コマンドが保存されたことを確認します。
 
 ## エクスポートと実行監視
 
@@ -125,3 +145,11 @@ DB資産の再配置ではDDL・属性ID・保存データを変更しません�
 Wikimediaへの全リクエストは、共通のUser-Agentにアプリ名と[公開リポジトリのIssues](https://github.com/ya-sy-ki-sa/character_taste_analyzer/issues)を含める。別運営先へ移す場合は、[収集処理](../worker/features/analysis/research.ts)の連絡先も更新する。[Wikimedia User-Agent方針](https://foundation.wikimedia.org/wiki/Policy:Wikimedia_Foundation_User-Agent_Policy)を参照。
 
 API失敗は取得済みの他出典を残して制約として記録する。Fake／Replayでは外部通信しない。収集追加は次回の分析・再分析から適用され、既存結果を自動更新しない。
+
+### Workers Tracesの導入判断（2026年12月）
+
+現時点では既存のログと `requestId` を維持し、本番Tracesの有効化は保留します。D1・R2・外部APIのどこで待ち時間が発生したかを分けて調べる場合に有用です。一方、[自動収集属性](https://developers.cloudflare.com/workers/observability/traces/spans-and-attributes/)にはURL・クエリやSQLが含まれ得ます。[保持期間は7日](https://developers.cloudflare.com/workers/observability/traces/)で、2026年12月1日から取り込みと保存が[アカウント単位の課金対象](https://developers.cloudflare.com/observability/pricing/)です。実際の追加費用は通信量、span数・サイズ、契約枠に依存します。
+
+1. 承認後、stagingだけで既存ログの設定を保ち、`observability.traces` に `{ "enabled": true, "head_sampling_rate": 0.01 }` を指定します。外部転送や独自属性の追加は行いません。
+2. 合成データで登録・分析・エクスポートを実行し、記録された属性にユーザー入力・認証情報・個人識別情報が含まれないかを確認します。保存地域と閲覧権限も点検します。
+3. 1週間で遅延原因の特定に役立った事例、取り込み量と保存量から見積もった月額を記録し、予算内で機密情報の混入がない場合に本番導入を再判断します。混入を検知したら直ちに試行を停止し、`traces.enabled` を `false` に戻して再配置します。

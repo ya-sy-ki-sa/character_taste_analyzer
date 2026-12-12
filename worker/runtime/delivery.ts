@@ -6,12 +6,7 @@ import { processProfileRebuild } from "../features/profile/projection";
 import type { OutboxRow } from "../platform/outbox/dispatch";
 import { workflowInstanceIdForEvent } from "../platform/outbox/protocol";
 import type { OutboxPayload } from "../platform/outbox/write";
-import type { Env } from "../types";
-
-export type WorkflowBinding<Params> = {
-  create(options: { id: string; params: Params }): Promise<{ id: string }>;
-  get(id: string): Promise<{ id: string }>;
-};
+import type { Env, WorkflowBinding } from "../types";
 
 export async function createOrGetWorkflow<Params>(
   workflow: WorkflowBinding<Params>,

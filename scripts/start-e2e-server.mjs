@@ -60,7 +60,7 @@ if (migration.status !== 0) {
 
 const server = spawn(npmCommand, ["vite", "--host", "127.0.0.1", "--port", "41737", "--strictPort"], {
   stdio: "inherit",
-  env: { ...process.env, CLOUDFLARE_ENV: "offline", E2E_STATE_PATH: statePath },
+  env: { ...process.env, CLOUDFLARE_ENV: "offline", VITE_TURNSTILE_SITE_KEY: "", E2E_STATE_PATH: statePath },
 });
 
 let stopping = false;

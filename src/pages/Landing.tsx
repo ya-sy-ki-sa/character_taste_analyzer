@@ -181,6 +181,7 @@ function LoginModal({ onClose, onLogin }: { onClose(): void; onLogin(user: Sessi
   const [username, setUsername] = useState("");
   const [accessKey, setAccessKey] = useState("");
   const [turnstileToken, setTurnstileToken] = useState<string>();
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0);
   const [error, setError] = useState<string>();
   const [submitting, setSubmitting] = useState(false);
 
@@ -195,6 +196,8 @@ function LoginModal({ onClose, onLogin }: { onClose(): void; onLogin(user: Sessi
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "ログインできませんでした");
     } finally {
+      setTurnstileToken(undefined);
+      setTurnstileResetKey((value) => value + 1);
       setSubmitting(false);
     }
   }
@@ -224,7 +227,7 @@ function LoginModal({ onClose, onLogin }: { onClose(): void; onLogin(user: Sessi
             required
           />
         </label>
-        <Turnstile onToken={setTurnstileToken} />
+        <Turnstile action="login" onToken={setTurnstileToken} resetKey={turnstileResetKey} />
         {error && <Notice tone="danger">{error}</Notice>}
         <button type="submit" className="button button-primary button-large" disabled={submitting}>
           {submitting ? "確認中…" : "ログイン"}
@@ -239,6 +242,7 @@ function CreateUserModal({ onClose }: { onClose(): void }) {
   const [usageNotesAccepted, setUsageNotesAccepted] = useState(false);
   const [showUsageNotes, setShowUsageNotes] = useState(false);
   const [turnstileToken, setTurnstileToken] = useState<string>();
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0);
   const [created, setCreated] = useState<RegistrationResult>();
   const [acknowledged, setAcknowledged] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -260,6 +264,8 @@ function CreateUserModal({ onClose }: { onClose(): void }) {
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "作成できませんでした");
     } finally {
+      setTurnstileToken(undefined);
+      setTurnstileResetKey((value) => value + 1);
       setSubmitting(false);
     }
   }
@@ -415,7 +421,7 @@ function CreateUserModal({ onClose }: { onClose(): void }) {
             <span>利用上の注意を確認し、同意します</span>
           </label>
         </div>
-        <Turnstile onToken={setTurnstileToken} />
+        <Turnstile action="signup" onToken={setTurnstileToken} resetKey={turnstileResetKey} />
         {error && <Notice tone="danger">{error}</Notice>}
         <button
           type="submit"

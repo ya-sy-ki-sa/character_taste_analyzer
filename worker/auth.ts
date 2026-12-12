@@ -109,20 +109,53 @@ export const csrfMiddleware = createMiddleware<AppEnv>(async (context, next) => 
   await next();
 });
 
-export async function verifyTurnstile(env: Env, token?: string, remoteIp?: string): Promise<void> {
+export async function verifyTurnstile(
+  env: Env,
+  token: string | undefined,
+  expectedAction: "signup" | "login",
+  remoteIp?: string,
+): Promise<void> {
   if (env.ENVIRONMENT === "local" && (env.LLM_PROVIDER === "replay" || env.LLM_PROVIDER === "fake")) return;
   if (!env.TURNSTILE_SECRET) {
     if (env.ENVIRONMENT === "production") throw new HTTPException(503, { message: "Turnstileが設定されていません" });
     return;
   }
-  if (!token) throw new HTTPException(400, { message: "ボット確認を完了してください" });
-  const body = new FormData();
-  body.set("secret", env.TURNSTILE_SECRET);
-  body.set("response", token);
+  if (!token || token.length > 2048) throw new HTTPException(400, { message: "ボット確認を完了してください" });
+  let expectedHostname: string;
+  try {
+    const origin = new URL(env.APP_ORIGIN ?? "");
+    if (!origin.hostname || !["http:", "https:"].includes(origin.protocol)) throw new Error("APP_ORIGIN_INVALID");
+    expectedHostname = origin.hostname;
+  } catch {
+    throw new HTTPException(503, { message: "ボット確認が設定されていません" });
+  }
+  const body = new URLSearchParams({ secret: env.TURNSTILE_SECRET, response: token });
   if (remoteIp) body.set("remoteip", remoteIp);
-  const response = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", body });
-  const result = await response.json<{ success: boolean }>();
-  if (!result.success) throw new HTTPException(400, { message: "ボット確認に失敗しました" });
+  let result: unknown;
+  try {
+    const response = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body,
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (!response.ok) throw new Error("SITEVERIFY_HTTP_ERROR");
+    result = await response.json();
+  } catch {
+    throw new HTTPException(503, { message: "ボット確認に接続できません。時間をおいて再試行してください" });
+  }
+  if (
+    typeof result !== "object" ||
+    result === null ||
+    !("success" in result) ||
+    result.success !== true ||
+    !("action" in result) ||
+    result.action !== expectedAction ||
+    !("hostname" in result) ||
+    result.hostname !== expectedHostname
+  ) {
+    throw new HTTPException(400, { message: "ボット確認に失敗しました。再試行してください" });
+  }
 }
 
 export async function enforceQuota(env: Env, userId: string, capability: "analysis" | "generation"): Promise<void> {
