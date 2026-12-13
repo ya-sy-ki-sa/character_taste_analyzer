@@ -18,7 +18,10 @@ export function canonicalSourceUrl(value: string): string {
       if (TRACKING_QUERY_PARAMETERS.has(key.toLocaleLowerCase())) url.searchParams.delete(key);
     }
     url.searchParams.sort();
-    if (url.pathname.length > 1 && url.pathname.endsWith("/")) url.pathname = url.pathname.replace(/\/+$/u, "");
+    const path = url.pathname;
+    let end = path.length;
+    while (end > 1 && path[end - 1] === "/") end--;
+    if (end !== path.length) url.pathname = path.slice(0, end);
     return url.toString();
   } catch {
     return value;

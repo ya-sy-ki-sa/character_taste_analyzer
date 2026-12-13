@@ -30,7 +30,7 @@ function check(name, files, budget) {
   const bytes = measure(files);
   if (!files.size) throw new Error(`No assets found for ${name}`);
   if (bytes > budget) throw new Error(`${name}: ${bytes}B exceeds ${budget}B gzip`);
-  results[name] = { gzipBytes: bytes, budget, files: [...files].sort() };
+  results[name] = { gzipBytes: bytes, budget, files: [...files].sort((a, b) => a.localeCompare(b, "en")) };
 }
 check("initial", initial, 110_000);
 for (const module of [

@@ -12,7 +12,7 @@ function localizeStableKeyText(value: string, labels: ReadonlyMap<string, string
   const exactLabel = localizeAttributeReference(value, labels);
   if (exactLabel !== value) return exactLabel;
 
-  const tokens = normalized.split(/\s*[,、]\s*/u);
+  const tokens = normalized.split(/[,、]/u).map((token) => token.trim());
   if (tokens.length < 2 || !tokens.every((token) => stableKeyPattern.test(token))) return value;
 
   return tokens.map((token) => labels.get(token) ?? "未分類の属性").join("、");

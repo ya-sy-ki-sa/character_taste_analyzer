@@ -1,3 +1,4 @@
+import { useId } from "react";
 import type { AnalysisDomain } from "../../../shared/analysis-domain";
 import { type DarkResponseChannel, darkResponseChannelCatalog } from "../../../shared/dark-response-channels";
 import {
@@ -19,12 +20,19 @@ export function ResponseChannelOption({
   selected: boolean;
   onChange(value: ResponseChannel | DarkResponseChannel, selected: boolean): void;
 }) {
+  const id = useId();
   return (
-    <label className="check-row channel-option">
-      <input type="checkbox" checked={selected} onChange={(event) => onChange(option.value, event.target.checked)} />
+    <label htmlFor={id} className="check-row channel-option" aria-label={option.label}>
+      <input
+        id={id}
+        aria-describedby={`${id}-description`}
+        type="checkbox"
+        checked={selected}
+        onChange={(event) => onChange(option.value, event.target.checked)}
+      />
       <span className="channel-option-copy">
         <b>{option.label}</b>
-        <small>{option.description}</small>
+        <small id={`${id}-description`}>{option.description}</small>
       </span>
     </label>
   );

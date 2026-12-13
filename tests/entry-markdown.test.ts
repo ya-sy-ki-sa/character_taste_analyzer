@@ -115,7 +115,7 @@ describe("character registration Markdown", () => {
     expect(
       characterMarkdownFilename({
         registrationType: "original",
-        characterName: '人物/名前:*?"<>|',
+        characterName: '...人物/名前:*?"<>|...',
         characterBasicInfo: "設定",
         preferenceContext: undefined,
         referenceMaterial: undefined,

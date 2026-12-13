@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { createServer } from "vite";
+import { gitPath } from "./lib/git.mjs";
 
 const args = process.argv.slice(2);
 const option = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
@@ -43,7 +44,7 @@ try {
   const sourceHashes = Object.fromEntries(
     ["worker", "shared", "evaluation", "tests/support", "database/migrations"]
       .flatMap(paths)
-      .sort()
+      .sort((a, b) => a.localeCompare(b, "en"))
       .map((path) => [path, createHash("sha256").update(readFileSync(path)).digest("hex")]),
   );
   const { qualityCases } = await server.ssrLoadModule("/evaluation/cases.ts");
@@ -58,7 +59,7 @@ try {
   if (!report.results.length) throw new Error("No matching evaluation fixtures");
   const { qualityMetrics, compareQualityReports } = await server.ssrLoadModule("/evaluation/metrics.ts");
   report.metrics = qualityMetrics(report);
-  report.gitRevision = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
+  report.gitRevision = execFileSync(gitPath, ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
   report.sourceHashes = sourceHashes;
   const compare = option("--compare");
   if (compare) {

@@ -48,7 +48,7 @@ export function randomToken(bytes = 32): string {
   crypto.getRandomValues(data);
   let binary = "";
   for (const byte of data) binary += String.fromCharCode(byte);
-  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/u, "");
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replaceAll("=", "");
 }
 
 export function canonicalUuid(value: string): string {

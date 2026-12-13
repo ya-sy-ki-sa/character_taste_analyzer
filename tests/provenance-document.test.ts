@@ -139,7 +139,7 @@ describe("verification-only source documents", () => {
       });
       const text = await response.text();
       expect(text).toContain("“ビッグ３”の中心的存在 & 仲間");
-      expect(text).toContain("‘引用’ … © ≂̸ &ldquo; <script>表示文字</script> &NbSp; &unknown; � €");
+      expect(text).toContain("‘引用’ … © ≂̸ &ldquo; <script>表示文字</script> &NbSp; &unknown; \uFFFD €");
       expect(text).toContain("\n改行後");
       expect(text).toContain("\n次の行");
       expect(text).not.toContain("invented evidence");

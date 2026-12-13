@@ -3,8 +3,8 @@ import { DatabaseSync } from "node:sqlite";
 
 const database = new DatabaseSync(":memory:");
 const files = readdirSync("database/migrations")
-  .filter((file) => /^\d+.*\.sql$/u.test(file))
-  .sort();
+  .filter((file) => /^\d/u.test(file) && file.endsWith(".sql"))
+  .sort((a, b) => a.localeCompare(b, "en"));
 for (const file of files) database.exec(readFileSync(`database/migrations/${file}`, "utf8"));
 
 const expected = [

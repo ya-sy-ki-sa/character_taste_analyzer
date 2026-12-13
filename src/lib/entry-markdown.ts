@@ -275,15 +275,16 @@ export function buildCharacterMarkdown(source: CharacterMarkdownSource): string 
 
 export function characterMarkdownFilename(draft: AnyEntryDraft): string {
   const forbiddenFilenameCharacters = new Set(Array.from('<>:"/\\|?*'));
-  const safeName = Array.from(draft.characterName.normalize("NFKC"))
+  const name = Array.from(draft.characterName.normalize("NFKC"))
     .map((character) => {
       const point = character.codePointAt(0) ?? 0;
       return point <= 0x1f || point === 0x7f || forbiddenFilenameCharacters.has(character) ? "_" : character;
     })
     .join("")
     .replace(/\s+/gu, " ")
-    .replace(/^\.+|\.+$/gu, "")
-    .trim()
-    .slice(0, 80);
+    .replace(/^\.+/u, "");
+  let end = name.length;
+  while (end > 0 && name[end - 1] === ".") end--;
+  const safeName = name.slice(0, end).trim().slice(0, 80);
   return `${safeName || "character"}-登録情報.md`;
 }

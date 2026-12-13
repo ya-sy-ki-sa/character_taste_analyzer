@@ -34,7 +34,7 @@ export function App() {
     queryClient.setQueryData<MeResponse | null>(["me"], null);
     queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== "me" });
     if (location.pathname.startsWith("/app") || location.pathname.startsWith("/dark-lab/app"))
-      navigate(location.pathname.startsWith("/dark-lab") ? "/dark-lab" : "/", { replace: true });
+      void navigate(location.pathname.startsWith("/dark-lab") ? "/dark-lab" : "/", { replace: true });
   }, [location.pathname, navigate, queryClient]);
 
   useEffect(() => setSessionExpiredHandler(clearAuthentication), [clearAuthentication]);
@@ -67,8 +67,8 @@ export function App() {
   const login = (user: SessionUser) => {
     const session: MeResponse = { user, csrfToken: "", expiresAt: "" };
     queryClient.setQueryData(["me"], session);
-    queryClient.invalidateQueries({ queryKey: ["me"] });
-    navigate(location.pathname.startsWith("/dark-lab") ? "/dark-lab/app/profile" : "/app/profile", {
+    void queryClient.invalidateQueries({ queryKey: ["me"] });
+    void navigate(location.pathname.startsWith("/dark-lab") ? "/dark-lab/app/profile" : "/app/profile", {
       replace: true,
     });
   };

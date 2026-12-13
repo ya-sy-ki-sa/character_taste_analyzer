@@ -4,7 +4,7 @@ import { defineConfig, devices } from "@playwright/test";
 function webkitHostDependenciesAvailable(): boolean {
   if (process.platform !== "linux") return true;
   try {
-    return execFileSync("ldconfig", ["-p"], { encoding: "utf8" }).includes("libgtk-4.so.1");
+    return execFileSync("/usr/sbin/ldconfig", ["-p"], { encoding: "utf8" }).includes("libgtk-4.so.1");
   } catch {
     return true;
   }

@@ -1,0 +1,43 @@
+name: character-taste-sonar
+services:
+  db:
+    image: postgres:17-alpine@sha256:c7526c0f6c3f30260a563d7bcf8ad778effac59a44f8ffa86678c35418338609
+    environment:
+      POSTGRES_USER: sonar
+      POSTGRES_PASSWORD: ${CTA_SONAR_DB_PASSWORD:?}
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "sonar"]
+      interval: 3s
+      retries: 30
+  sonar:
+    image: sonarqube:community@sha256:94ee8e7807f7eabc591eb00000a71d6d4e13327e631a3af0cd9b8abe2d3d6be6
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:19000:9000"
+    environment:
+      SONAR_JDBC_URL: jdbc:postgresql://db:5432/sonar
+      SONAR_JDBC_USERNAME: sonar
+      SONAR_JDBC_PASSWORD: ${CTA_SONAR_DB_PASSWORD:?}
+      SONAR_TELEMETRY_ENABLE: "false"
+    volumes:
+      - data:/opt/sonarqube/data
+      - extensions:/opt/sonarqube/extensions
+  scanner:
+    profiles: ["scan"]
+    image: sonarsource/sonar-scanner-cli@sha256:8bb84373f00346f9a579adb7ccb2999f8cd050ab7167fa9ae08a16069de03c84
+    environment:
+      SONAR_HOST_URL: http://sonar:9000
+      SONAR_TOKEN:
+    volumes:
+      - .:/usr/src:ro
+      - scanner-home:/opt/sonar-scanner/.sonar
+    command: ["-Dsonar.qualitygate.wait=true"]
+volumes:
+  db:
+  data:
+  extensions:
+  scanner-home:

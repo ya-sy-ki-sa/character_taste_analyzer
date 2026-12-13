@@ -40,13 +40,16 @@
     "secret:scan": "node scripts/check-secrets.mjs",
     "licenses:generate": "node scripts/generate-third-party-licenses.mjs",
     "licenses:check": "node scripts/generate-third-party-licenses.mjs --check",
-    "verify": "npm run format:check && npm run lint && npm run typecheck && npm run test:coverage && npm run contracts && npm run architecture:check && npm run licenses:check && npm run build && npm run secret:scan && npm run bundle:budget && npm run test:e2e",
+    "verify": "npm run format:check && npm run lint && npm run typecheck && npm run test:coverage && npm run contracts && npm run architecture:check && npm run licenses:check && npm run build && npm run secret:scan && npm run bundle:budget && npm run test:e2e && npm run sonar",
+    "sonar": "node scripts/sonar.mjs",
     "eval:quality": "node scripts/run-quality-evaluation.mjs",
     "eval:personas:freeze": "node scripts/freeze-live-personas.mjs",
     "eval:personas:run": "playwright test --config playwright.live.config.ts",
     "assets:generate": "node scripts/generate-assets.mjs",
     "assets:check": "node scripts/generate-assets.mjs --check",
-    "architecture:check": "node scripts/check-architecture.mjs"
+    "architecture:check": "node scripts/check-architecture.mjs",
+    "sonar:start": "node scripts/sonar.mjs --start",
+    "sonar:stop": "node scripts/sonar.mjs --stop"
   },
   "dependencies": {
     "@hono/zod-openapi": "1.6.4",

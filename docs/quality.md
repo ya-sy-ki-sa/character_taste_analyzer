@@ -4,6 +4,15 @@
 
 `npm run verify` はformat、lint、TypeScript、coverage付きテスト、生成契約、アーキテクチャ、ライセンス、build、秘密値検査、バンドル予算、E2Eを実行します。[CI](../.github/workflows/verify.yml)も同じコマンドを使用します。
 
+### ローカルのSonarQube
+
+ローカルでは `npm run verify` の最後に `npm run sonar` を実行します。GitHub Actionsではこの解析をスキップします。Docker EngineとComposeが必要です。初回はイメージを取得し、[専用のPostgreSQLとCommunity Build](../compose.sonar.yaml)を起動します。[起動スクリプト](../scripts/sonar.mjs)が管理者の初期パスワード変更、プロジェクト作成、解析トークンの発行と終了時の失効を処理します。起動失敗、解析失敗、Quality Gate不合格は検証失敗になります。
+
+- [ダッシュボード](http://127.0.0.1:19000/dashboard?id=character_taste_analyzer)にはユーザー名 `admin` と `~/.config/character_taste_analyzer/sonar.json` の `admin` の値でログインします。このファイルはDBの認証情報も含むため、共有・削除しないでください。
+- `npm run verify` と `npm run sonar` は解析の成功・失敗にかかわらず専用サーバーとDBを停止します。解析履歴は残ります。ダッシュボードだけを確認するときは `npm run sonar:start` で起動し、閲覧後に `npm run sonar:stop` で停止します。手動起動中に解析した場合も解析終了時に停止します。
+- [解析設定](../sonar-project.properties)で現行コード全体を対象にし、テストを区別して、生成物・archive・ローカル設定などを除外します。`npm run sonar` 単独では既存の `coverage/lcov.info` を使います。カバレッジを更新するには先に `npm run test:coverage` を実行します。測定範囲は[Vitest設定](../vitest.config.ts)に限定されます。
+- Quality Gateの合格後も既存の指摘が残る場合があります。全件を確認するにはダッシュボードのIssuesでOverall Codeを選びます。
+
 TypeScriptは `tsconfig.browser.json`（DOM）、`tsconfig.worker.json`（Workers）、`tsconfig.tools.json`（Node・テスト・E2E・開発設定）で検査します。VitestはbrowserプロジェクトのjsdomとserverプロジェクトのNodeを分けます。SQLite/D1補助は [tests/support/database.ts](../tests/support/database.ts) に集約し、すべて現行DDLとseedを適用して外部キーを有効にします。batchはロールバックと直列化を含む実装です。
 
 重点検証は所有者・ドメイン分離、冪等性、重複配送、途中失敗、leaseと再試行、古い世代、一括更新のロールバック、レビュー根拠、生成の採用・評価です。HTTPの実レスポンスは共有スキーマで検証し、APIテストは通常版・dark版の両ルートを通します。

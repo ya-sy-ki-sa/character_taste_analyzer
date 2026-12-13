@@ -1,7 +1,8 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
+import { gitPath } from "./lib/git.mjs";
 
-const files = execFileSync("git", ["ls-files", "-co", "--exclude-standard"], { encoding: "utf8" })
+const files = execFileSync(gitPath, ["ls-files", "-co", "--exclude-standard"], { encoding: "utf8" })
   .trim()
   .split("\n")
   .filter(Boolean)

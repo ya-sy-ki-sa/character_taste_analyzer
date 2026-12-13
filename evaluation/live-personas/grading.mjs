@@ -88,7 +88,8 @@ export const gradeSchema = obj({
   judgmentNotes: str,
 });
 export function validateGrade(grade, c, claims) {
-  const same = (actual, wanted) => JSON.stringify([...actual].sort()) === JSON.stringify([...wanted].sort());
+  const sortedIds = (ids) => JSON.stringify(ids.toSorted((a, b) => a.localeCompare(b, "en")));
+  const same = (actual, wanted) => sortedIds(actual) === sortedIds(wanted);
   if (
     grade.caseId !== c.id ||
     !same(

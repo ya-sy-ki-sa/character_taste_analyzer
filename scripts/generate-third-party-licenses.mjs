@@ -26,7 +26,9 @@ const lockedPackages = Object.entries(lock.packages)
 // Build, test, and platform-specific optional packages marked `dev` in the lockfile
 // are intentionally excluded because they are not shipped in the deployment output.
 const deployedPackages = lockedPackages.filter(({ development }) => !development);
-const licenseIds = [...new Set(deployedPackages.flatMap(({ license }) => license.split(/\s+(?:AND|OR)\s+/)))].sort();
+const licenseIds = [
+  ...new Set(deployedPackages.flatMap(({ license }) => license.replace(/\s+/gu, " ").split(/ (?:AND|OR) /u))),
+].sort((a, b) => a.localeCompare(b, "en"));
 const rows = deployedPackages
   .map(
     ({ name, version, license }) => `          <tr>

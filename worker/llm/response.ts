@@ -114,7 +114,9 @@ export function extractText(payload: unknown): {
 
 export function parseJson(text: string): unknown {
   const candidates = [text.trim()];
-  const fenced = text.match(/```(?:json)?\s*([\s\S]*?)```/iu)?.[1];
+  const opening = text.indexOf("```");
+  const closing = opening < 0 ? -1 : text.indexOf("```", opening + 3);
+  const fenced = closing < 0 ? "" : text.slice(opening + 3, closing).replace(/^json/iu, "");
   if (fenced) candidates.push(fenced.trim());
   const start = text.indexOf("{");
   const end = text.lastIndexOf("}");
