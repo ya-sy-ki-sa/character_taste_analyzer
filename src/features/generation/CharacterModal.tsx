@@ -7,12 +7,12 @@ export function CharacterModal({
   character,
   onClose,
   children,
-  comparison,
+  selection,
 }: {
   character: AnyGeneratedCharacterCandidate;
   onClose(): void;
   children?: ReactNode;
-  comparison?: ReactNode;
+  selection?: ReactNode;
 }) {
   const sections = [
     ["外見", character.appearance],
@@ -27,7 +27,7 @@ export function CharacterModal({
           <p>{character.identity.oneLineConcept}</p>
           <small>{character.identity.origin}</small>
         </header>
-        {comparison}
+        {selection}
         <div className="sheet-grid">
           {sections.map(([title, section], index) => (
             <section className="sheet-section" key={title}>

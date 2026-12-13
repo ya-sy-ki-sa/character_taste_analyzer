@@ -53,7 +53,6 @@ export const llmOperationRouting = {
   preference_analysis: "tier",
   preference_audit: "tier",
   preference_hypotheses: "tier",
-  generation_comparison: "tier",
   dark_scope_assessment: "common",
   dark_baseline_understanding: "tier",
   dark_character_understanding: "tier",

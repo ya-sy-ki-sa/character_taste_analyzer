@@ -8,7 +8,6 @@ export type LlmOperation =
   | "preference_analysis"
   | "preference_audit"
   | "preference_hypotheses"
-  | "generation_comparison"
   | "dark_scope_assessment"
   | "dark_baseline_understanding"
   | "dark_character_understanding"

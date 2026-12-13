@@ -330,7 +330,7 @@ describe.each(["standard", "dark"] as const)("%s job routing", (domain) => {
     expect((await listGenerations(env, owner, domain))[0].status).toBe("generated");
     const generationRuns = db.database
       .prepare(
-        "SELECT operation,requested_model,effective_settings_json FROM model_run_metadata WHERE operation IN ('character_generation','dark_character_generation','generation_validation','generation_repair','generation_comparison')",
+        "SELECT operation,requested_model,effective_settings_json FROM model_run_metadata WHERE operation IN ('character_generation','dark_character_generation','generation_validation','generation_repair')",
       )
       .all();
     expect(generationRuns.map((run) => run.operation)).toEqual(
@@ -338,7 +338,6 @@ describe.each(["standard", "dark"] as const)("%s job routing", (domain) => {
         domain === "dark" ? "dark_character_generation" : "character_generation",
         "generation_validation",
         "generation_repair",
-        "generation_comparison",
       ]),
     );
     for (const run of generationRuns) {

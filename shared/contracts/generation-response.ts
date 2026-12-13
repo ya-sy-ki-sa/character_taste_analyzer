@@ -7,12 +7,6 @@ export const generationOptionSchema = z
     ordinal: z.number(),
     character: anyGeneratedCharacterCandidateSchema,
     selected: z.boolean(),
-    comparison: z.object({
-      coherence: z.string(),
-      preferenceFit: z.string(),
-      difference: z.string(),
-      tradeoffs: z.array(z.string()),
-    }),
   })
   .meta({ id: "GenerationOption" });
 export type GenerationOption = z.infer<typeof generationOptionSchema>;

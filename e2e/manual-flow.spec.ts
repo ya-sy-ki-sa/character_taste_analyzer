@@ -237,12 +237,25 @@ test("ログイン後に3方式の登録画面と主要画面を操作できる"
   await expect(page.getByRole("heading", { name: "霧綴のエナ" })).toBeVisible({ timeout: 20_000 });
   await page.locator("button.generation-card", { hasText: "霧綴のエナ" }).click();
   const generatedDialog = page.getByRole("dialog", { name: "霧綴のエナ" });
-  await expect(generatedDialog.getByRole("heading", { name: /合格した \d 案を比較/u })).toBeVisible();
-  await generatedDialog.getByRole("button", { name: "この案を採用", exact: true }).first().click();
+  await expect(generatedDialog.getByRole("heading", { name: "キャラクターの採用" })).toBeVisible();
+  await expect(generatedDialog.getByRole("button", { name: "この案の設定を見る" })).toHaveCount(0);
+  for (const [width, height] of [
+    [1440, 1000],
+    [1366, 768],
+    [390, 844],
+    [320, 720],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await generatedDialog.getByRole("button", { name: "このキャラクターを採用" }).scrollIntoViewIfNeeded();
+    expect(await generatedDialog.evaluate((element) => element.scrollWidth <= element.clientWidth + 1)).toBe(true);
+    await page.screenshot({ path: test.info().outputPath("character-" + width + ".png") });
+  }
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await generatedDialog.getByRole("button", { name: "このキャラクターを採用", exact: true }).click();
   await expect(generatedDialog.getByRole("button", { name: "採用済み", exact: true })).toBeDisabled();
   await page.setViewportSize({ width: 320, height: 740 });
   expect(await generatedDialog.evaluate((element) => element.scrollWidth <= element.clientWidth + 1)).toBe(true);
-  await generatedDialog.getByRole("heading", { name: /合格した \d 案を比較/u }).scrollIntoViewIfNeeded();
+  await generatedDialog.getByRole("heading", { name: "キャラクターの採用" }).scrollIntoViewIfNeeded();
   await page.setViewportSize({ width: 1280, height: 900 });
   await generatedDialog.getByRole("button", { name: "閉じる", exact: true }).click();
 

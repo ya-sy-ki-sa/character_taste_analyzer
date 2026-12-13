@@ -47,11 +47,10 @@
 
 | 処理 / operation | 実行条件・目的 | 固定プロンプト（版） | 主な動的入力 | 出力・呼出元 |
 | --- | --- | --- | --- | --- |
-| `character_generation` | 通常版の選択済み抽象嗜好を、既存作品を再現しないオリジナルキャラクターとして1案生成する。1リクエストで最大3案を順番に生成する。 | `generation` / `character_generation/v2.5.0` + `generationVariants` / `generation_variants/v2.5.0` の案別指示 | Generation brief、案番号、変化方向、既生成案の設定 | `generated_character`。[`candidates.ts`](../worker/features/generation/candidates.ts) |
-| `dark_character_generation` | dark版の選択済み嗜好から、主体性・支配構造・道徳論理・結末を含むオリジナルキャラクターを生成する。 | `darkGeneration` / `dark_generation/v2.5.0` + `generationVariants` / `generation_variants/v2.5.0` の案別指示 | 同上（dark brief、既生成案を含む） | `dark_generated_character`。[`candidates.ts`](../worker/features/generation/candidates.ts) |
-| `generation_validation` | 生成案が各selection、必須・禁止条件、valuePolicy、出力Pointerを実際の人物JSONで満たすか独立検査する。通常版・dark版で共通の検査骨格を使う。 | `generationValidation`（通常版）または `darkGenerationValidation`（dark版） / `generation_validation/v2.5.0` | brief、生成案、決定的なcoverage違反 | `generation_validation_report`。初回生成後と修復後に呼出し。[`candidates.ts`](../worker/features/generation/candidates.ts) |
-| `generation_repair` | 検査違反または既存人物との類似度違反がある生成案を、指摘に基づき1回修復する。 | `generation` または `darkGeneration` + `generationRepair` / `generation_repair/v2.5.0` | brief、候補、検査レポート、類似度レポート | 修復済み `generated_character` / `dark_generated_character`。[`candidates.ts`](../worker/features/generation/candidates.ts) |
-| `generation_comparison` | 検査に合格した複数案を、設定の一貫性・嗜好適合・案の差・留意点で比較する。最終選択はユーザーに委ねる。 | `generationComparison` / `generation_comparison/v2.5.0` | brief、候補一覧、各検査結果 | `generation_comparison`。[`candidates.ts`](../worker/features/generation/candidates.ts) |
+| `character_generation` | 通常版の選択済み抽象嗜好を、既存作品を再現しないオリジナルキャラクターとして1案生成する。 | `generation` / `character_generation/v2.6.0` | Generation brief | `generated_character`。[`candidates.ts`](../worker/features/generation/candidates.ts) |
+| `dark_character_generation` | dark版の選択済み嗜好から、主体性・支配構造・道徳論理・結末を含むオリジナルキャラクターを生成する。 | `darkGeneration` / `dark_generation/v2.6.0` | dark brief | `dark_generated_character`。[`candidates.ts`](../worker/features/generation/candidates.ts) |
+| `generation_validation` | 生成案が各selection、必須・禁止条件、valuePolicy、出力Pointerを実際の人物JSONで満たすか独立検査する。通常版・dark版で共通の検査骨格を使う。 | `generationValidation`（通常版）または `darkGenerationValidation`（dark版） / `generation_validation/v2.6.0` | brief、生成案、決定的なcoverage違反 | `generation_validation_report`。初回生成後と修復後に呼出し。[`candidates.ts`](../worker/features/generation/candidates.ts) |
+| `generation_repair` | 検査違反または既存人物との類似度違反がある生成案を、指摘に基づき1回修復する。 | `generation` または `darkGeneration` + `generationRepair` / `generation_repair/v2.6.0` | brief、候補、検査レポート、類似度レポート | 修復済み `generated_character` / `dark_generated_character`。[`candidates.ts`](../worker/features/generation/candidates.ts) |
 
 ## 共通の自動処理と追加プロンプト
 
@@ -86,11 +85,9 @@
 | `darkBaseline` | `dark_baseline_understanding/v2.3.0` | dark比較基準の人物理解 |
 | `darkUnderstanding` / `darkUnderstandingAudit` | `dark_character_understanding/v2.3.0` / `dark_understanding_audit/v2.3.0` | dark人物理解・監査 |
 | `analysis` | `character_understanding/v2.3.0` | 通常版人物理解抽出 |
-| `generation` / `darkGeneration` | `character_generation/v2.5.0` / `dark_generation/v2.5.0` | 通常版・dark版キャラクター生成 |
-| `generationValidation` / `darkGenerationValidation` | `generation_validation/v2.5.0` | 通常版・dark版の生成検査 |
-| `generationVariants` | `generation_variants/v2.5.0` | 案番号・変化方向の指示 |
-| `generationRepair` | `generation_repair/v2.5.0` | 生成案修復 |
-| `generationComparison` | `generation_comparison/v2.5.0` | 生成案比較 |
+| `generation` / `darkGeneration` | `character_generation/v2.6.0` / `dark_generation/v2.6.0` | 通常版・dark版キャラクター生成 |
+| `generationValidation` / `darkGenerationValidation` | `generation_validation/v2.6.0` | 通常版・dark版の生成検査 |
+| `generationRepair` | `generation_repair/v2.6.0` | 生成案修復 |
 | `formatRepair` | `format_repair/v1.1.0` | JSON・Schema不適合の修復 |
 
 プロンプトの固定本文には、属性命名の粒度・記号媒体と文脈上の意味の分離、否定の作用域、行為者／対象／所有者の分離、dark版の主体性・状態差分、生成時のハード／ソフト制約などが処理ごとに定義されています。許可される出力フィールドや値の型はプロンプトではなく共有Schemaを正本とします。

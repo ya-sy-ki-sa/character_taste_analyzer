@@ -4,13 +4,13 @@ import { LlmProviderError } from "../../llm/types";
 import type { Env, GenerationWorkflowParams } from "../../types";
 import { claimJob, isRetryableFailure, type JobClaim } from "../jobs/execution";
 import { compileBrief } from "./brief";
-import { compareCandidates, generateCandidate } from "./candidates";
-import { loadCandidateCheckpoints } from "./checkpoints";
+import { generateCandidate } from "./candidates";
+import { loadCandidateCheckpoint } from "./checkpoints";
 import { generationFenceIsCurrent, guardGenerationProvider } from "./claims";
 import { persistModelRun } from "./model-runs";
 import * as repository from "./repositories/process";
-import { characterSimilarityDocument, inspectGenerationSimilarity, loadSimilarityDocuments } from "./similarity";
-import type { CandidateResult, GenerationFence } from "./types";
+import { inspectGenerationSimilarity, loadSimilarityDocuments } from "./similarity";
+import type { GenerationFence } from "./types";
 
 export async function processGeneration(env: Env, params: GenerationWorkflowParams): Promise<void> {
   let claim: JobClaim | undefined;
@@ -41,47 +41,38 @@ export async function processGeneration(env: Env, params: GenerationWorkflowPara
       params.analysisDomain,
       params.generationRequestId,
     );
-    const checkpoints = await loadCandidateCheckpoints(env, params, brief);
-    const candidates: CandidateResult[] = [];
-    for (let ordinal = 1; ordinal <= 3; ordinal++) {
-      const checkpoint = checkpoints.get(ordinal);
-      // The registered/generated corpus may have changed since the previous attempt.
-      const similarity = checkpoint
-        ? await inspectGenerationSimilarity(env, params.ownerUserId, brief, checkpoint.candidate, documents)
-        : null;
-      const result =
-        checkpoint && similarity?.passed
-          ? { ...checkpoint, similarity }
-          : await generateCandidate(env, llm, params, brief, briefRowId, ordinal, documents, activeFence);
-      // Save each complete inspection, so a later candidate/comparison failure can resume here.
-      const saved = await repository
-        .insertGenerationCandidates(
-          env.DB,
-          [
-            result.id,
-            params.ownerUserId,
-            params.generationRequestId,
-            briefRowId,
-            result.ordinal,
-            result.report.passed && result.similarity.passed ? "passed" : "failed",
-            JSON.stringify(result.candidate),
-            JSON.stringify(result.report),
-            JSON.stringify(result.similarity),
-            nowIso(),
-            result.modelRunId,
-          ],
-          activeFence,
-        )
-        .run();
-      if (!saved.meta.changes) throw new Error("GENERATION_ATTEMPT_SUPERSEDED");
-      candidates.push(result);
-      if (result.report.passed && result.similarity.passed)
-        documents.push(characterSimilarityDocument(`variant:${ordinal}`, result.candidate));
-    }
-    const eligible = candidates.filter((item) => item.report.passed && item.similarity.passed);
-    if (!eligible.length) throw new Error("GENERATION_CONSTRAINT_VIOLATION");
-    await compareCandidates(env, llm, params, brief, eligible);
-    const { candidate, modelRunId } = eligible[0];
+    const checkpoint = await loadCandidateCheckpoint(env, params, brief);
+    // The registered/generated corpus may have changed since the previous attempt.
+    const similarity = checkpoint
+      ? await inspectGenerationSimilarity(env, params.ownerUserId, brief, checkpoint.candidate, documents)
+      : null;
+    const result =
+      checkpoint && similarity?.passed
+        ? { ...checkpoint, similarity }
+        : await generateCandidate(env, llm, params, brief, briefRowId, documents, activeFence);
+    // Save the inspection before the final batch so a retry can reuse it.
+    const saved = await repository
+      .insertGenerationCandidates(
+        env.DB,
+        [
+          result.id,
+          params.ownerUserId,
+          params.generationRequestId,
+          briefRowId,
+          1,
+          result.report.passed && result.similarity.passed ? "passed" : "failed",
+          JSON.stringify(result.candidate),
+          JSON.stringify(result.report),
+          JSON.stringify(result.similarity),
+          nowIso(),
+          result.modelRunId,
+        ],
+        activeFence,
+      )
+      .run();
+    if (!saved.meta.changes) throw new Error("GENERATION_ATTEMPT_SUPERSEDED");
+    if (!result.report.passed || !result.similarity.passed) throw new Error("GENERATION_CONSTRAINT_VIOLATION");
+    const { candidate, modelRunId } = result;
     const characterId = crypto.randomUUID();
     const outputJson = JSON.stringify(candidate);
     const completed = nowIso();
@@ -108,9 +99,6 @@ export async function processGeneration(env: Env, params: GenerationWorkflowPara
         env.DB,
         [completed, params.generationRequestId, params.ownerUserId, params.jobId, params.ownerUserId],
         activeFence,
-      ),
-      ...eligible.map((item) =>
-        repository.updateGenerationCandidates(env.DB, [JSON.stringify(item.comparison), item.id], activeFence),
       ),
     ];
     for (const item of candidate.briefCoverage)

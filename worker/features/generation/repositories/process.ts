@@ -152,17 +152,6 @@ export function finishGenerationAttempt(
     .bind(...bindings, ...guard.bindings);
 }
 
-export function updateGenerationCandidates(
-  db: D1Database,
-  bindings: readonly [comparisonJson: unknown, id: unknown],
-  fence: GenerationFence,
-): D1PreparedStatement {
-  const guard = generationGuard(fence);
-  return db
-    .prepare(`UPDATE generation_candidates SET comparison_json=? WHERE id=? AND ${guard.sql}`)
-    .bind(...bindings, ...guard.bindings);
-}
-
 export function insertGenerationBasisLinks(
   db: D1Database,
   bindings: readonly [

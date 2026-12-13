@@ -135,8 +135,21 @@ test("堕落前ベースラインを通常属性へ混ぜず、専用差分か�
   await page.locator("button.generation-card", { hasText: "霧綴のエナ" }).click();
   await expect(page.getByRole("heading", { name: "ダーク状態・主体性・変化" })).toBeVisible();
   const characterDialog = page.getByRole("dialog", { name: "霧綴のエナ" });
-  await expect(characterDialog.getByRole("heading", { name: /合格した \d 案を比較/u })).toBeVisible();
-  await characterDialog.getByRole("button", { name: "この案を採用", exact: true }).first().click();
+  await expect(characterDialog.getByRole("heading", { name: "キャラクターの採用" })).toBeVisible();
+  await expect(characterDialog.getByRole("button", { name: "この案の設定を見る" })).toHaveCount(0);
+  for (const [width, height] of [
+    [1440, 1000],
+    [1366, 768],
+    [390, 844],
+    [320, 720],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await characterDialog.getByRole("button", { name: "このキャラクターを採用" }).scrollIntoViewIfNeeded();
+    expect(await characterDialog.evaluate((element) => element.scrollWidth <= element.clientWidth + 1)).toBe(true);
+    await page.screenshot({ path: test.info().outputPath("character-" + width + ".png") });
+  }
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await characterDialog.getByRole("button", { name: "このキャラクターを採用", exact: true }).click();
   await expect(characterDialog.getByRole("button", { name: "採用済み", exact: true })).toBeDisabled();
   await characterDialog.getByLabel("評価する設定").selectOption("/personality/summary");
   await characterDialog.getByLabel("関連する属性").selectOption({ index: 1 });
@@ -149,7 +162,7 @@ test("堕落前ベースラインを通常属性へ混ぜず、専用差分か�
   await expect(characterDialog.getByLabel("評価する設定")).toBeVisible();
   expect(await characterDialog.evaluate((element) => element.scrollWidth <= element.clientWidth + 1)).toBe(true);
   await page.setViewportSize({ width: 1280, height: 900 });
-  await characterDialog.getByRole("heading", { name: /合格した \d 案を比較/u }).scrollIntoViewIfNeeded();
+  await characterDialog.getByRole("heading", { name: "キャラクターの採用" }).scrollIntoViewIfNeeded();
   await characterDialog.getByRole("button", { name: "閉じる", exact: true }).click();
   await page.getByRole("button", { name: "確認してプロフィールへ反映", exact: true }).click();
   await expect(page.getByText("確認した評価をプロフィールへ反映しています。")).toBeVisible();

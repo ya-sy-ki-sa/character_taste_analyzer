@@ -8,7 +8,7 @@ TypeScriptは `tsconfig.browser.json`（DOM）、`tsconfig.worker.json`（Worker
 
 重点検証は所有者・ドメイン分離、冪等性、重複配送、途中失敗、leaseと再試行、古い世代、一括更新のロールバック、レビュー根拠、生成の採用・評価です。HTTPの実レスポンスは共有スキーマで検証し、APIテストは通常版・dark版の両ルートを通します。
 
-[生成の再開・競合テスト](../tests/generation-resilience.test.ts)は両ドメインで、候補途中・比較失敗後の再開、プロンプト版変更、類似性の再検査、実行権移動後のモデル完了と保存直前の競合、試行上限、最終batchのロールバックを検証します。Fakeによる比較失敗後の再試行では、LLM呼出が従来の7回から比較の1回になります。実Providerの時間・料金削減率を実測した値ではありません。
+[生成の再開・競合テスト](../tests/generation-resilience.test.ts)は両ドメインで、1案だけの生成・検証、保存失敗後の再開、プロンプト版変更、類似性の再検査、実行権移動後のモデル完了と保存直前の競合、試行上限、最終batchのロールバックを検証します。Fakeで初回合格時のLLM呼出は生成と検証の2回です。保存失敗後に同じ検査済みの案を再利用できれば、追加のLLM呼出はありません。実Providerの時間・料金削減率を実測した値ではありません。
 
 [文書取得テスト](../tests/provenance-document.test.ts)は最大3件の並列処理・入力順・失敗時の待ち合わせ・24 URL上限を検証します。[Providerテスト](../tests/providers-v2.test.ts)はJSON構文修復の成功・上限・実行記録と、未完了／安全性停止の修復除外を確認します。既存の[理解監査の部分修復](../tests/understanding-assessment-repair.test.ts)も維持します。
 

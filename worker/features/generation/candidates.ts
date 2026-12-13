@@ -9,11 +9,8 @@ import type { GenerationBrief } from "../../../shared/contracts/generation-brief
 import { deriveUuid, hmacHex, nowIso, sha256Hex } from "../../lib/crypto";
 import {
   DARK_GENERATION_SYSTEM,
-  GENERATION_COMPARISON_SYSTEM,
-  GENERATION_DIRECTIONS,
   GENERATION_REPAIR_INSTRUCTION,
   GENERATION_SYSTEM,
-  GENERATION_VARIANT_INSTRUCTION,
   generationValidationSystem,
 } from "../../llm/prompts/generation";
 import type { LlmProvider } from "../../llm/types";
@@ -37,7 +34,6 @@ export async function validateGeneratedCandidate(
   brief: GenerationBrief,
   candidate: AnyGeneratedCharacterCandidate,
   stage: "initial" | "repaired",
-  ordinal = 1,
   fence?: GenerationFence,
 ): Promise<GenerationValidationReport> {
   const deterministicViolations = validateGenerationCoverage(brief, candidate);
@@ -59,7 +55,7 @@ export async function validateGeneratedCandidate(
     messages,
     maxOutputTokens: 30_000,
     temperature: 0,
-    idempotencyKey: `${generationRequestId}:${brief.briefId}:candidate:${ordinal}:validation:${inputHash}:${stage}`,
+    idempotencyKey: `${generationRequestId}:${brief.briefId}:candidate:1:validation:${inputHash}:${stage}`,
     safetyIdentifier: await hmacHex(env.AUTH_PEPPER, `openai-safety:${ownerUserId}`),
     fakeFactory: () => fakeValidationReport(brief, candidate),
   });
@@ -78,24 +74,23 @@ export async function validateGeneratedCandidate(
     );
   const report = reconcileGenerationValidation(brief, candidate, result.value);
   const candidateHash = await sha256Hex(JSON.stringify(candidate));
-  if (ordinal === 1)
-    await repository
-      .insertGenerationValidationRuns(
-        env.DB,
-        [
-          crypto.randomUUID(),
-          ownerUserId,
-          generationRequestId,
-          stage,
-          candidateHash,
-          report.passed ? "passed" : "violated",
-          JSON.stringify(report),
-          modelRunIds.at(-1) ?? null,
-          nowIso(),
-        ],
-        fence,
-      )
-      .run();
+  await repository
+    .insertGenerationValidationRuns(
+      env.DB,
+      [
+        crypto.randomUUID(),
+        ownerUserId,
+        generationRequestId,
+        stage,
+        candidateHash,
+        report.passed ? "passed" : "violated",
+        JSON.stringify(report),
+        modelRunIds.at(-1) ?? null,
+        nowIso(),
+      ],
+      fence,
+    )
+    .run();
   return report;
 }
 
@@ -105,7 +100,6 @@ export async function generateCandidate(
   params: GenerationWorkflowParams,
   brief: GenerationBrief,
   briefRowId: string,
-  ordinal: number,
   documents: SimilarityDocument[],
   fence?: GenerationFence,
 ): Promise<CandidateResult> {
@@ -120,15 +114,7 @@ export async function generateCandidate(
     },
     {
       role: "user" as const,
-      content: JSON.stringify({
-        brief,
-        candidateOrdinal: ordinal,
-        direction: GENERATION_DIRECTIONS[ordinal - 1],
-        alreadyGenerated: documents
-          .filter((item) => item.id.startsWith("variant:"))
-          .map((item) => ({ name: item.name, settings: item.text })),
-        instruction: GENERATION_VARIANT_INSTRUCTION,
-      }),
+      content: JSON.stringify({ brief }),
     },
   ];
   const inputHash = await sha256Hex(JSON.stringify(messages));
@@ -143,9 +129,9 @@ export async function generateCandidate(
           messages,
           maxOutputTokens: GENERATION_MAX_OUTPUT_TOKENS,
           temperature: brief.mode === "faithful" ? 0.2 : brief.mode === "exploratory" ? 0.8 : 0.5,
-          idempotencyKey: `${params.generationRequestId}:${briefRowId}:candidate:${ordinal}:${inputHash}`,
+          idempotencyKey: `${params.generationRequestId}:${briefRowId}:candidate:1:${inputHash}`,
           safetyIdentifier: await hmacHex(env.AUTH_PEPPER, `openai-safety:${params.ownerUserId}`),
-          fakeFactory: () => fakeDarkCharacter(brief, ordinal),
+          fakeFactory: () => fakeDarkCharacter(brief),
         })
       : await llm.generateStructured({
           operation: "character_generation",
@@ -156,9 +142,9 @@ export async function generateCandidate(
           messages,
           maxOutputTokens: GENERATION_MAX_OUTPUT_TOKENS,
           temperature: brief.mode === "faithful" ? 0.2 : brief.mode === "exploratory" ? 0.8 : 0.5,
-          idempotencyKey: `${params.generationRequestId}:${briefRowId}:candidate:${ordinal}:${inputHash}`,
+          idempotencyKey: `${params.generationRequestId}:${briefRowId}:candidate:1:${inputHash}`,
           safetyIdentifier: await hmacHex(env.AUTH_PEPPER, `openai-safety:${params.ownerUserId}`),
-          fakeFactory: () => fakeCharacter(brief, ordinal),
+          fakeFactory: () => fakeCharacter(brief),
         });
   const modelRunIds: string[] = [];
   for (const attempt of generated.attempts ?? [{ output: generated.value, metadata: generated.metadata }])
@@ -184,7 +170,6 @@ export async function generateCandidate(
     brief,
     candidate,
     "initial",
-    ordinal,
     fence,
   );
   let similarity = await inspectGenerationSimilarity(env, params.ownerUserId, brief, candidate, documents);
@@ -212,7 +197,7 @@ export async function generateCandidate(
             messages: repairMessages,
             maxOutputTokens: GENERATION_MAX_OUTPUT_TOKENS,
             temperature: 0,
-            idempotencyKey: `${params.generationRequestId}:${briefRowId}:candidate:${ordinal}:constraint-repair:${repairHash}`,
+            idempotencyKey: `${params.generationRequestId}:${briefRowId}:candidate:1:constraint-repair:${repairHash}`,
             safetyIdentifier: await hmacHex(env.AUTH_PEPPER, `openai-safety:${params.ownerUserId}`),
             fakeFactory: () => candidate as DarkGeneratedCharacterCandidate,
           })
@@ -225,7 +210,7 @@ export async function generateCandidate(
             messages: repairMessages,
             maxOutputTokens: GENERATION_MAX_OUTPUT_TOKENS,
             temperature: 0,
-            idempotencyKey: `${params.generationRequestId}:${briefRowId}:candidate:${ordinal}:constraint-repair:${repairHash}`,
+            idempotencyKey: `${params.generationRequestId}:${briefRowId}:candidate:1:constraint-repair:${repairHash}`,
             safetyIdentifier: await hmacHex(env.AUTH_PEPPER, `openai-safety:${params.ownerUserId}`),
             fakeFactory: () => candidate as GeneratedCharacterCandidate,
           });
@@ -252,100 +237,15 @@ export async function generateCandidate(
       brief,
       candidate,
       "repaired",
-      ordinal,
       fence,
     );
     similarity = await inspectGenerationSimilarity(env, params.ownerUserId, brief, candidate, documents);
   }
   return {
-    id: await deriveUuid(env.AUTH_PEPPER, `candidate:${params.generationRequestId}:${ordinal}`),
-    ordinal,
+    id: await deriveUuid(env.AUTH_PEPPER, `candidate:${params.generationRequestId}:1`),
     candidate,
     report,
     similarity,
     modelRunId,
-    comparison: { coherence: "", preferenceFit: "", difference: "", tradeoffs: [] },
   };
-}
-
-export async function compareCandidates(
-  env: Env,
-  llm: LlmProvider,
-  params: GenerationWorkflowParams,
-  brief: GenerationBrief,
-  candidates: CandidateResult[],
-) {
-  const schema = z.object({
-    candidates: z
-      .array(
-        z.object({
-          candidateId: z.string(),
-          coherence: z.string().min(1).max(1000),
-          preferenceFit: z.string().min(1).max(1000),
-          difference: z.string().min(1).max(1000),
-          tradeoffs: z.array(z.string().max(1000)).max(5),
-        }),
-      )
-      .min(1)
-      .max(3),
-  });
-  const messages = [
-    {
-      role: "system" as const,
-      content: GENERATION_COMPARISON_SYSTEM,
-    },
-    {
-      role: "user" as const,
-      content: JSON.stringify({
-        brief,
-        candidates: candidates.map((item) => ({
-          candidateId: item.id,
-          character: item.candidate,
-          validation: item.report,
-        })),
-      }),
-    },
-  ];
-  const inputHash = await sha256Hex(JSON.stringify(messages));
-  const result = await llm.generateStructured({
-    operation: "generation_comparison",
-    schemaName: "generation_comparison",
-    schemaVersion: "2.0",
-    schema,
-    jsonSchema: z.toJSONSchema(schema, { target: "draft-7" }) as Record<string, unknown>,
-    messages,
-    maxOutputTokens: GENERATION_MAX_OUTPUT_TOKENS,
-    temperature: 0,
-    idempotencyKey: `${params.generationRequestId}:${brief.briefId}:comparison:${inputHash}`,
-    safetyIdentifier: await hmacHex(env.AUTH_PEPPER, `openai-safety:${params.ownerUserId}`),
-    fakeFactory: () => ({
-      candidates: candidates.map((item) => ({
-        candidateId: item.id,
-        coherence: item.candidate.abilitiesAndLimits.summary,
-        preferenceFit: item.candidate.identity.oneLineConcept,
-        difference: item.candidate.identity.origin,
-        tradeoffs: ["設定を確認して採用する案を選んでください。"],
-      })),
-    }),
-  });
-  for (const attempt of result.attempts ?? [{ output: result.value, metadata: result.metadata }])
-    await persistModelRun(
-      env,
-      params.ownerUserId,
-      inputHash,
-      attempt.output,
-      attempt.metadata,
-      "generation_comparison",
-      params.analysisDomain,
-    );
-  if (
-    result.value.candidates.length !== candidates.length ||
-    new Set(result.value.candidates.map((item) => item.candidateId)).size !== candidates.length ||
-    result.value.candidates.some((item) => !candidates.some((candidate) => candidate.id === item.candidateId))
-  )
-    throw new Error("GENERATION_COMPARISON_INCOMPLETE");
-  for (const candidate of candidates) {
-    const match = result.value.candidates.find((item) => item.candidateId === candidate.id);
-    if (match) candidate.comparison = match;
-  }
 }

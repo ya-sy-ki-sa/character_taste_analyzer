@@ -330,8 +330,8 @@ describe("quality pipeline against current D1 schema", () => {
         result.status,
         JSON.stringify(db.database.prepare("SELECT error_code,error_detail_safe FROM jobs").all()),
       ).toBe("generated");
-      expect(db.database.prepare("SELECT COUNT(*) AS count FROM generation_candidates").get()?.count).toBe(3);
-      expect(result.candidates).toHaveLength(3);
+      expect(db.database.prepare("SELECT COUNT(*) AS count FROM generation_candidates").get()?.count).toBe(1);
+      expect(result.candidates).toHaveLength(1);
       expect(result.candidates.every((candidate) => !candidate.selected)).toBe(true);
       db.database.exec("SAVEPOINT missing_candidates");
       db.database

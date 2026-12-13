@@ -76,32 +76,24 @@
     "sha256": "40b16b37b0a049d3777b45dea0e09f48cf1c952006952a759be0a558ca254188"
   },
   "generation": {
-    "promptVersion": "character_generation/v2.5.0",
-    "sha256": "293678e3d0d106fa0dfa3990d7ae46ebdf1401d6a6c7e5a181cd064d405bf9f2"
+    "promptVersion": "character_generation/v2.6.0",
+    "sha256": "99d22d9bdb583b1c9a880f33e110403c6391f2b7298a830124fd6dd3926689b8"
   },
   "darkGeneration": {
-    "promptVersion": "dark_generation/v2.5.0",
-    "sha256": "4fe8d7ab2aa9bc09370f5cd31d1c7ee242425d3d022274f2309d27ae6b01b53e"
+    "promptVersion": "dark_generation/v2.6.0",
+    "sha256": "92a91bdaa1906e0b46850d2998c4fcc6b6bf327612db374ddbf4a1b2a15fded2"
   },
   "generationValidation": {
-    "promptVersion": "generation_validation/v2.5.0",
+    "promptVersion": "generation_validation/v2.6.0",
     "sha256": "3c7ae02a068a2b747b9e605d58e132bd56e245defeb93f4a04488392f968d0eb"
   },
   "darkGenerationValidation": {
-    "promptVersion": "generation_validation/v2.5.0",
+    "promptVersion": "generation_validation/v2.6.0",
     "sha256": "e8b822a3d05542dec454dc3e22f1bfe226a0871ce1b8299611ee2e9d3e27adea"
   },
-  "generationVariants": {
-    "promptVersion": "generation_variants/v2.5.0",
-    "sha256": "e1ae260e86cec5245d7bca1af03590b97748ce77e9b09413b62f34953f218c39"
-  },
   "generationRepair": {
-    "promptVersion": "generation_repair/v2.5.0",
+    "promptVersion": "generation_repair/v2.6.0",
     "sha256": "0b1e1d961249493b708307ed1e6519e3a2e1cb4c4dd68ff1cfc34afb05cd217e"
-  },
-  "generationComparison": {
-    "promptVersion": "generation_comparison/v2.5.0",
-    "sha256": "e406588c320443485580db4df098c2d5bc44f428aa030b7daf57090033e7a342"
   },
   "formatRepair": {
     "promptVersion": "format_repair/v1.1.0",

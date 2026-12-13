@@ -23,10 +23,8 @@ export type SnapshotItem = {
 
 export type CandidateResult = {
   id: string;
-  ordinal: number;
   candidate: AnyGeneratedCharacterCandidate;
   report: GenerationValidationReport;
   similarity: SimilarityReport;
   modelRunId: string;
-  comparison: { coherence: string; preferenceFit: string; difference: string; tradeoffs: string[] };
 };

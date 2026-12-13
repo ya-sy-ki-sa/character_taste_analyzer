@@ -7486,40 +7486,13 @@
           },
           "selected": {
             "type": "boolean"
-          },
-          "comparison": {
-            "type": "object",
-            "properties": {
-              "coherence": {
-                "type": "string"
-              },
-              "preferenceFit": {
-                "type": "string"
-              },
-              "difference": {
-                "type": "string"
-              },
-              "tradeoffs": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
-              }
-            },
-            "required": [
-              "coherence",
-              "preferenceFit",
-              "difference",
-              "tradeoffs"
-            ]
           }
         },
         "required": [
           "id",
           "ordinal",
           "character",
-          "selected",
-          "comparison"
+          "selected"
         ]
       },
       "CandidateSelectionResult": {

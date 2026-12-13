@@ -8,12 +8,9 @@ import {
 } from "./dark";
 import {
   DARK_GENERATION_SYSTEM,
-  GENERATION_COMPARISON_SYSTEM,
-  GENERATION_DIRECTIONS,
   GENERATION_PROMPT_VERSION,
   GENERATION_REPAIR_INSTRUCTION,
   GENERATION_SYSTEM,
-  GENERATION_VARIANT_INSTRUCTION,
   generationValidationSystem,
 } from "./generation";
 import { HYPOTHESIS_PROMPT_VERSION, hypothesisSystem } from "./hypotheses";
@@ -101,17 +98,9 @@ export const promptRegistry = {
     promptVersion: `generation_validation/${GENERATION_PROMPT_VERSION}`,
     text: generationValidationSystem("dark"),
   },
-  generationVariants: {
-    promptVersion: `generation_variants/${GENERATION_PROMPT_VERSION}`,
-    text: [GENERATION_VARIANT_INSTRUCTION, ...GENERATION_DIRECTIONS].join("\n"),
-  },
   generationRepair: {
     promptVersion: `generation_repair/${GENERATION_PROMPT_VERSION}`,
     text: GENERATION_REPAIR_INSTRUCTION,
-  },
-  generationComparison: {
-    promptVersion: `generation_comparison/${GENERATION_PROMPT_VERSION}`,
-    text: GENERATION_COMPARISON_SYSTEM,
   },
   formatRepair: { promptVersion: "format_repair/v1.1.0", text: FORMAT_REPAIR_INSTRUCTION },
 } as const;

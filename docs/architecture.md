@@ -34,7 +34,7 @@ SQLは各機能の `repositories` に置き、D1PreparedStatementを返します
 
 LLMのプロンプト、provider実行、出力スキーマ、純粋な結果判定、Fake出力、D1操作を分離します。固定指示は `worker/llm/prompts` に集約し、通常版・dark版と処理目的から必要な本文を組み立てます。各ユースケースは処理順序、入力データ、モデル割当、再試行の条件を保持します。外部出典の参照方法は `worker/platform/provenance/registry.ts` が正本です。
 
-`preferenceSystem(domain, stage)`、`hypothesisSystem(domain)`、`understandingSystem(stage)`、`generationValidationSystem(domain)` は、実行時とプロンプトregistryで同じ組み立て関数を使います。版固有の指示は該当版だけに渡し、仮説提案に抽出・監査用の出力指示を混ぜません。補完、追加回答、JSON修復、生成案の比較などの固定指示もregistryのハッシュ・バージョン検査へ含めます。ユーザー入力を含む実メッセージのハッシュはモデル実行記録へ別途保存します。
+`preferenceSystem(domain, stage)`、`hypothesisSystem(domain)`、`understandingSystem(stage)`、`generationValidationSystem(domain)` は、実行時とプロンプトregistryで同じ組み立て関数を使います。版固有の指示は該当版だけに渡し、仮説提案に抽出・監査用の出力指示を混ぜません。補完、追加回答、JSON修復、生成案の修復などの固定指示もregistryのハッシュ・バージョン検査へ含めます。ユーザー入力を含む実メッセージのハッシュはモデル実行記録へ別途保存します。
 
 通常版の反応経路の定義は `shared/response-channels.ts` を正本とし、抽出・監査の共通system指示へ1回ずつ組み込みます。好意と規範的賛否、憧れと同一化願望、主観的な自己照合と人物の事実の境界も共有します。
 
@@ -58,7 +58,7 @@ JSON成功応答は `{ data: ... }`、エラーは `{ error: { code, message, ..
 
 ## 画面とCSS
 
-`src/pages` は画面の組み立て、`src/features` はフォーム、レビュー、候補比較、採用・評価と対応するフックです。登録入力の変換、送信の冪等キー、ポーリング、キャッシュ更新をそれぞれの責務にまとめます。プロフィール・グラフは遅延読み込みを維持します。
+`src/pages` は画面の組み立て、`src/features` はフォーム、レビュー、採用・評価と対応するフックです。登録入力の変換、送信の冪等キー、ポーリング、キャッシュ更新をそれぞれの責務にまとめます。プロフィール・グラフは遅延読み込みを維持します。
 
 CSSの入口は `src/styles/index.css`。基礎、共通部品、画面、レスポンシブ、テーマに分け、レイヤーの優先順位を入口で明示します。`themes` のobservatoryレイヤーは既存の共通美術表現を担当し、通常版・dark版の役割トークン、色、配置を保持します。上書き済みの不要な宣言を除去し、テーマ切替に必要な定義は残します。
 

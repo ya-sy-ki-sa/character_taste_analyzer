@@ -44,7 +44,7 @@ export function traits(labels: string[], fallback: string) {
   }));
 }
 
-export function fakeCharacter(brief: GenerationBrief, ordinal = 1): GeneratedCharacterCandidate {
+export function fakeCharacter(brief: GenerationBrief): GeneratedCharacterCandidate {
   const included = brief.preferenceSelections.filter((item) => item.treatment !== "prohibit");
   const labels = included.map((item) => item.label);
   const orientation = brief.valuePolicy.allowedOrientations.find((item) => item !== "mixed") as
@@ -57,16 +57,10 @@ export function fakeCharacter(brief: GenerationBrief, ordinal = 1): GeneratedCha
     schemaVersion: "1.0",
     briefId: brief.briefId,
     identity: {
-      name: ["霧綴のエナ", "燈紡ぎのルオ", "潮路のゼフィ"][ordinal - 1],
+      name: "霧綴のエナ",
       aliases: ["境界の記録者"],
       oneLineConcept: `${labels.slice(0, 3).join("、") || "静かな執着"}を核に、自らの規範で動く人物`,
-      origin:
-        brief.creativeContext.world ??
-        [
-          "都市の忘れられた記録区画から現れた。",
-          "灯台を巡る移動工房で育った修理職人。",
-          "潮流を測る浮島で航路の裁定を任された。",
-        ][ordinal - 1],
+      origin: brief.creativeContext.world ?? "都市の忘れられた記録区画から現れた。",
       ageExpression: "成人",
       pronouns: null,
     },
@@ -74,7 +68,7 @@ export function fakeCharacter(brief: GenerationBrief, ordinal = 1): GeneratedCha
       summary: "既存の固有意匠に依存しない、輪郭と余白を強調した装い。",
       traits: traits(
         labels.filter((label) => /美|造形|人外|威圧|優美/iu.test(label)),
-        ["非対称な装い", "煤の付いた作業衣", "潮色の織布"][ordinal - 1],
+        "非対称な装い",
       ),
     },
     personality: {
@@ -106,18 +100,14 @@ export function fakeCharacter(brief: GenerationBrief, ordinal = 1): GeneratedCha
       summary: brief.purpose,
       traits: traits(
         labels.filter((label) => /欲|復讐|破壊|執着|支配/iu.test(label)),
-        ["失われた記録の独占", "消えた航路標識の再建", "潮汐による自治境界の維持"][ordinal - 1],
+        "失われた記録の独占",
       ),
     },
     abilitiesAndLimits: {
-      summary: [
-        "痕跡を読み替える力を持つが、直接の強制はできない。",
-        "光の軌道を編む技術を持つが、自分の居場所が露見する。",
-        "海流を聴く感覚に優れるが、陸地では判断が鈍る。",
-      ][ordinal - 1],
+      summary: "痕跡を読み替える力を持つが、直接の強制はできない。",
       traits: traits(
         labels.filter((label) => /知性|力|戦略|主体/iu.test(label)),
-        ["痕跡の編集", "灯火の編成", "潮流の読解"][ordinal - 1],
+        "痕跡の編集",
       ),
     },
     relationships: [
@@ -159,8 +149,8 @@ export function fakeCharacter(brief: GenerationBrief, ordinal = 1): GeneratedCha
   };
 }
 
-export function fakeDarkCharacter(brief: GenerationBrief, ordinal = 1): DarkGeneratedCharacterCandidate {
-  const base = fakeCharacter(brief, ordinal);
+export function fakeDarkCharacter(brief: GenerationBrief): DarkGeneratedCharacterCandidate {
+  const base = fakeCharacter(brief);
   const labels = brief.preferenceSelections.map((item) => item.label);
   return {
     ...base,

@@ -1,8 +1,8 @@
 import type { AnalysisDomain } from "../../shared/analysis-domain";
 import { generationErrorLabel } from "../../shared/presentation-labels";
 import { Card, EmptyState, Notice, PageHeading, Spinner } from "../components/Ui";
-import { CandidateComparison } from "../features/generation/CandidateComparison";
 import { CharacterModal } from "../features/generation/CharacterModal";
+import { CharacterSelection } from "../features/generation/CharacterSelection";
 import { GenerationConditions, modes } from "../features/generation/GenerationConditions";
 import { GenerationFeedback } from "../features/generation/GenerationFeedback";
 import { useGeneration } from "../features/generation/use-generation";
@@ -124,11 +124,7 @@ export function GeneratePage({ domain }: { domain: AnalysisDomain }) {
                       <h3>{item.character.identity.name}</h3>
                       <p>{item.character.identity.oneLineConcept}</p>
                       {Boolean(item.candidates.length) && (
-                        <small>
-                          {item.candidates.some((candidate) => candidate.selected)
-                            ? "採用済み"
-                            : `${item.candidates.length}案 · 採用する案を選択`}
-                        </small>
+                        <small>{item.candidates.some((candidate) => candidate.selected) ? "採用済み" : "未採用"}</small>
                       )}
                       <footer>
                         <span>{new Date(item.createdAt).toLocaleDateString("ja-JP")}</span>
@@ -162,11 +158,11 @@ export function GeneratePage({ domain }: { domain: AnalysisDomain }) {
         <CharacterModal
           character={detail.character}
           onClose={() => setDetail(undefined)}
-          comparison={
+          selection={
             detail.candidates.length ? (
               <>
                 {error && <Notice tone="danger">{error}</Notice>}
-                <CandidateComparison
+                <CharacterSelection
                   options={detail.candidates}
                   activeId={
                     detail.candidates.find((item) => item.character.identity.name === detail.character?.identity.name)

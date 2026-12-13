@@ -73,78 +73,45 @@ function characterCount(t: Awaited<ReturnType<typeof newGeneration>>) {
 const isGeneration = (request: StructuredLlmRequest<unknown>) =>
   ["character_generation", "dark_character_generation"].includes(request.operation);
 
+async function interruptedGeneration(domain: "standard" | "dark") {
+  const t = await newGeneration(domain);
+  const original = t.env.DB.batch.bind(t.env.DB);
+  const spy = vi.spyOn(t.env.DB, "batch").mockImplementation(async (statements) => {
+    if ((statements[0] as unknown as { sql: string }).sql.includes("INSERT INTO generated_characters"))
+      throw new LlmProviderError("injected", "EXTERNAL_PROVIDER_UNAVAILABLE", true);
+    return original(statements);
+  });
+  await expect(processGeneration(t.env, t.params)).rejects.toThrow("injected");
+  spy.mockRestore();
+  return t;
+}
+
 for (const domain of ["standard", "dark"] as const) {
-  it(`${domain}: comparison failure reuses all three validated candidates and the same brief`, async () => {
+  it(`${domain}: generates and validates exactly one character`, async () => {
     const t = await newGeneration(domain);
-    let fail = true;
-    t.invoke.mockImplementation(async (request) => {
-      t.calls.push(request);
-      if (request.operation === "generation_comparison" && fail) {
-        fail = false;
-        throw new LlmProviderError("injected", "EXTERNAL_PROVIDER_UNAVAILABLE", true);
-      }
-      return t.provider.generateStructured(request);
-    });
-    await expect(processGeneration(t.env, t.params)).rejects.toMatchObject({ code: "EXTERNAL_PROVIDER_UNAVAILABLE" });
-    expect(
-      t.db.database
-        .prepare(
-          "SELECT COUNT(*) AS count FROM generation_candidates WHERE generation_request_id=? AND status='passed'",
-        )
-        .get(t.params.generationRequestId)?.count,
-    ).toBe(3);
-    const initial = t.calls.length;
-    expect(initial).toBe(7);
     await processGeneration(t.env, t.params);
-    const resumed = t.calls.slice(initial);
-    expect(resumed.map((request) => request.operation)).toEqual(["generation_comparison"]);
-    expect(resumed[0].idempotencyKey).toBe(t.calls[initial - 1].idempotencyKey);
-    expect(
-      t.db.database
-        .prepare("SELECT COUNT(*) AS count FROM generation_briefs WHERE generation_request_id=?")
-        .get(t.params.generationRequestId)?.count,
-    ).toBe(1);
+    expect(t.calls.map((r) => r.operation)).toEqual([
+      domain === "dark" ? "dark_character_generation" : "character_generation",
+      "generation_validation",
+    ]);
+    expect(JSON.parse(t.calls[0].messages[1].content)).toEqual({ brief: expect.any(Object) });
     expect(job(t)?.status).toBe("succeeded");
     expect(characterCount(t)).toBe(1);
   });
 
-  it(`${domain}: a later candidate failure preserves earlier completed inspections`, async () => {
-    const t = await newGeneration(domain);
-    let generationCalls = 0;
-    t.invoke.mockImplementation(async (request) => {
-      t.calls.push(request);
-      if (isGeneration(request) && ++generationCalls === 2)
-        throw new LlmProviderError("injected", "EXTERNAL_PROVIDER_UNAVAILABLE", true);
-      return t.provider.generateStructured(request);
-    });
-    await expect(processGeneration(t.env, t.params)).rejects.toMatchObject({ code: "EXTERNAL_PROVIDER_UNAVAILABLE" });
-    const first = t.calls.length;
-    expect(
-      t.db.database
-        .prepare("SELECT ordinal FROM generation_candidates WHERE generation_request_id=?")
-        .all(t.params.generationRequestId),
-    ).toEqual([{ ordinal: 1 }]);
+  it(`${domain}: reuses a validated checkpoint after a transient commit failure`, async () => {
+    const t = await interruptedGeneration(domain);
     await processGeneration(t.env, t.params);
-    expect(t.calls.slice(first).filter(isGeneration)).toHaveLength(2);
-    expect(t.calls.slice(first)).toHaveLength(5);
+    expect(t.calls).toHaveLength(2);
     expect(job(t)?.status).toBe("succeeded");
+    expect(characterCount(t)).toBe(1);
   });
 
   it(`${domain}: candidates from another prompt version are regenerated`, async () => {
-    const t = await newGeneration(domain);
-    let fail = true;
-    t.invoke.mockImplementation(async (request) => {
-      t.calls.push(request);
-      if (request.operation === "generation_comparison" && fail) {
-        fail = false;
-        throw new LlmProviderError("injected", "EXTERNAL_PROVIDER_UNAVAILABLE", true);
-      }
-      return t.provider.generateStructured(request);
-    });
-    await expect(processGeneration(t.env, t.params)).rejects.toThrow("injected");
+    const t = await interruptedGeneration(domain);
     t.db.database
       .prepare(
-        "UPDATE model_run_metadata SET prompt_version='old-version' WHERE id=(SELECT model_run_metadata_id FROM generation_candidates WHERE generation_request_id=? AND ordinal=2)",
+        "UPDATE model_run_metadata SET prompt_version='old-version' WHERE id=(SELECT model_run_metadata_id FROM generation_candidates WHERE generation_request_id=? AND ordinal=1)",
       )
       .run(t.params.generationRequestId);
     const first = t.calls.length;
@@ -155,17 +122,7 @@ for (const domain of ["standard", "dark"] as const) {
   });
 
   it(`${domain}: saved candidates are rechecked against the current similarity corpus`, async () => {
-    const t = await newGeneration(domain);
-    let fail = true;
-    t.invoke.mockImplementation(async (request) => {
-      t.calls.push(request);
-      if (request.operation === "generation_comparison" && fail) {
-        fail = false;
-        throw new LlmProviderError("injected", "EXTERNAL_PROVIDER_UNAVAILABLE", true);
-      }
-      return t.provider.generateStructured(request);
-    });
-    await expect(processGeneration(t.env, t.params)).rejects.toThrow("injected");
+    const t = await interruptedGeneration(domain);
     const stored = t.db.database
       .prepare("SELECT character_json FROM generation_candidates WHERE generation_request_id=? AND ordinal=1")
       .get(t.params.generationRequestId);
@@ -183,8 +140,8 @@ for (const domain of ["standard", "dark"] as const) {
         .prepare("SELECT status FROM generation_candidates WHERE generation_request_id=? AND ordinal=1")
         .get(t.params.generationRequestId)?.status,
     ).toBe("failed");
-    expect(job(t)?.status).toBe("succeeded");
-    expect(characterCount(t)).toBe(1);
+    expect(job(t)?.status).toBe("failed");
+    expect(characterCount(t)).toBe(0);
   });
 
   it(`${domain}: exhausting attempts marks the request and job failed without calling a model`, async () => {
@@ -250,11 +207,6 @@ for (const domain of ["standard", "dark"] as const) {
     expect(t.db.database.prepare("SELECT status FROM job_attempts WHERE id=?").get(currentAttempt)?.status).toBe(
       "running",
     );
-    expect(
-      t.db.database
-        .prepare("SELECT DISTINCT comparison_json FROM generation_candidates WHERE generation_request_id=?")
-        .all(t.params.generationRequestId),
-    ).toEqual([{ comparison_json: "{}" }]);
   });
 
   it(`${domain}: a replacement just before failure persistence cannot be marked failed`, async () => {
@@ -290,12 +242,7 @@ for (const domain of ["standard", "dark"] as const) {
       t.db.database
         .prepare("SELECT COUNT(*) AS count FROM generation_candidates WHERE generation_request_id=?")
         .get(t.params.generationRequestId)?.count,
-    ).toBe(3);
-    expect(
-      t.db.database
-        .prepare("SELECT DISTINCT comparison_json FROM generation_candidates WHERE generation_request_id=?")
-        .all(t.params.generationRequestId),
-    ).toEqual([{ comparison_json: "{}" }]);
+    ).toBe(1);
     expect(t.db.database.prepare("SELECT status FROM job_attempts WHERE job_id=?").all(t.params.jobId)).toEqual([
       { status: "failed" },
     ]);

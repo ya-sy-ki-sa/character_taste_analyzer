@@ -20,7 +20,6 @@ export async function listGenerations(env: Env, ownerUserId: string, analysisDom
     generation_request_id: string;
     ordinal: number;
     character_json: string;
-    comparison_json: string;
     selected_at: string | null;
   }>(repository.selectGenerationCandidates(env.DB, [ownerUserId, analysisDomain]));
   const candidatesByRequest = new Map<string, GenerationOption[]>();
@@ -30,7 +29,6 @@ export async function listGenerations(env: Env, ownerUserId: string, analysisDom
       id: item.id,
       ordinal: item.ordinal,
       character: JSON.parse(item.character_json),
-      comparison: JSON.parse(item.comparison_json),
       selected: Boolean(item.selected_at),
     });
     candidatesByRequest.set(item.generation_request_id, requestCandidates);
