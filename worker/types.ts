@@ -71,8 +71,6 @@ export type Env = Pick<Cloudflare.Env, "DB" | "ENVIRONMENT"> &
     MODERATION_PROVIDER?: "openai" | "fake";
     AI_GATEWAY_ACCOUNT_ID?: string;
     AI_GATEWAY_TOKEN?: string;
-    GENERATION_JEV_MODE?: "off" | "shadow" | "guarded";
-    JEV_PROVIDER?: "typesafe" | "fake" | "replay";
     EMBEDDING_PROVIDER: "openai" | "workers_ai" | "fake";
   };
 

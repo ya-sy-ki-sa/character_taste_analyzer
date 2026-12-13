@@ -14,13 +14,6 @@
       "source": "cloudflare/skills",
       "sourceType": "github"
     },
-    "typesafe-ai": {
-      "commit": "302eea662c54bca6730873fe245bec1d69ebc23d",
-      "computedHash": "a6d55f954bdee91ffcb208c42fe31cfba71594bc4d6bf63c0fed22bdb81df3d9",
-      "skillPath": "skills/typesafe-ai/SKILL.md",
-      "source": "typesafe-ai/skills",
-      "sourceType": "github"
-    },
     "workers-best-practices": {
       "commit": "a1a43d22585ad23bc4e51dc45dd70be030315939",
       "computedHash": "7f941bbc549454872a4c7c261bf75a1ef7aaa69666bc85cec91e97cf40c11cc6",

@@ -41,9 +41,9 @@ EMBEDDING_DIMENSIONS=1536
 # OpenAI / Cloudflare AI Gateway: API接続
 #
 # OPENAI_API_KEY: OpenAI APIキー。OpenAIの呼出しはAI Gateway経由です。
-# AI_GATEWAY_ACCOUNT_ID / AI_GATEWAY_TOKEN: OpenAI系REST呼出しと、ローカルでJevを有効にした場合に必要です。
+# AI_GATEWAY_ACCOUNT_ID / AI_GATEWAY_TOKEN: OpenAI系REST呼出しに必要です。
 # AI_GATEWAY_TOKENには「アカウント > AI Gateway > 実行（Run）」権限が必要です。
-# AI_GATEWAY_GATEWAY_ID: OpenAI系RESTとJevで共通利用するGateway ID。
+# AI_GATEWAY_GATEWAY_ID: OpenAI系RESTとWorkers AIで共通利用するGateway ID。
 # -----------------------------------------------------------------------------
 OPENAI_API_KEY=replace-with-openai-api-key
 AI_GATEWAY_ACCOUNT_ID=replace-with-cloudflare-account-id
@@ -57,17 +57,6 @@ AI_GATEWAY_TOKEN=replace-with-cloudflare-ai-gateway-token
 # -----------------------------------------------------------------------------
 MODERATION_PROVIDER=openai
 MODERATION_MODEL=omni-moderation-latest
-
-# -----------------------------------------------------------------------------
-# Jev: 生成キャラの条件検査だけ
-#
-# offはJev設定・通信不要。shadowは従来LLMの結果を採用しつつJev判定を記録します。
-# guardedは高確信で全条件に合格した場合だけ検査LLMを省きます。
-# 実モデルの精度を校正するまで本番ではguardedを有効にしないでください。
-# ローカルのtypesafe接続には上記のAI GatewayアカウントID・トークンが必要です。
-# -----------------------------------------------------------------------------
-GENERATION_JEV_MODE=off
-JEV_PROVIDER=typesafe
 
 # -----------------------------------------------------------------------------
 # Offline実行

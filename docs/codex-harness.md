@@ -1,35 +1,25 @@
 # Codex開発ハーネス
 
-VS CodeまたはCodex CLIから作業を依頼します。プロジェクトの指示と、開発用のモデル選択、アプリが使うLLMの設定はそれぞれ独立しています。
+VS CodeまたはCodex CLIから作業を依頼します。プロジェクトの作業指示とアプリが使うLLMの設定はそれぞれ独立しています。
 
 ## 構成と前提
 
 | 要素 | 役割 |
 | --- | --- |
 | [作業指示](../AGENTS.md) | 正本の探索、作業範囲、委任、Skill、検証、報告 |
-| [設定例](../.codex/config.toml.example) | ローカルのシェルに渡すCloudflare設定。モデルの固定指定はありません |
-| [quota_optimizer](../.codex/agents/quota_optimizer.toml) | 初期分類専用の子タスク。分類には `gpt-6-sol`、推論強度 `medium` を使用 |
-| [ルーティング処理](../tools/route-model.py) | Python 3.11以上で分類し、モデルと推論強度を提案 |
 | [品質評価](quality.md) | CIと共通の `npm run verify` |
 
 ### 初回セットアップ
 
 - `nvm install`、`nvm use`、`npm ci`、`npm run types:generate` の順に実行します。バージョンは [.nvmrc](../.nvmrc) に合わせます。
-- 外部Skill 5件は `npx skills@1.10.1 install --frozen-lockfile -a codex -y` で [skills-lock.json](../skills-lock.json) から復元します。通常版・dark版のデザインSkillはGit管理です。
-- Jevを使う場合は既存のローカル設定を確認し、必要に応じて設定例からGit管理外の `.codex/config.toml` を作成します。`CLOUDFLARE_ACCOUNT_ID` と任意の `CLOUDFLARE_AI_GATEWAY_ID` を指定し、`CLOUDFLARE_API_TOKEN` はCodexの実行環境から渡します。秘密値はリポジトリに保存しません。
-
-### 依頼ごとの分類
-
-作業前に `quota_optimizer` を1回起動し、短い依頼要約と確認済みの事実だけを渡します。秘密値・生ログ・不要なファイル内容は含めません。決定的なLuna判定でJev通信を省略した場合と、認証不足や低信頼度によるfallbackは区別して記録します。
-
-`action=route` かつモデル指定に対応するホストでは、推奨モデルと推論強度を指定した通常のworker 1つに範囲を絞って委任します。ユーザーによるモデル指定を優先します。指定機能がない場合は現在のモデルで続け、推奨と実際の実行を区別して報告します。再評価は失敗などで判断材料が変わった時に限ります。追加の委任には明示的な依頼が必要です。
+- 外部Skill 4件は `npx skills@1.10.1 install --frozen-lockfile -a codex -y` で [skills-lock.json](../skills-lock.json) から復元します。通常版・dark版のデザインSkillはGit管理です。
 
 ## 起動と設定の確認
 
 1. VS Codeでリポジトリのルートを開きます。端末で `codex --version`、`node --version`、`npm --version` を確認します。`codex` が見つからない場合は、インストール済みCodex拡張の実行ファイルを確認します。
 2. リポジトリがCodexで信頼済みであることを確認します。プロジェクト設定は信頼済みの場合に読み込まれます。認証・信頼状態の診断には、ルートから `codex doctor --summary` を実行します。
 3. 設定の厳密な診断には `codex --strict-config doctor --summary` を実行します。ユーザー共通設定が原因のエラーも区別して確認し、別プロジェクトに影響する設定を自動で変更しません。
-4. 新規会話でモデル選択表示と推論強度を確認します。分類用エージェントの設定は親の会話には適用されません。
+4. 新規会話でモデル選択表示と推論強度を確認します。
 5. 最初に次の読み取り依頼を送信します。モデルの自己申告だけで設定適用を判定せず、設定表示と実際の回答を併せて確認します。
 
 ```text
@@ -57,7 +47,6 @@ Codexは既存差分と関連する正本を確認し、実装、対象検証、
 | 変更・状況 | 検証と完了条件 |
 | --- | --- |
 | 文書のみ | リンク先、記載したコマンド、差分を確認。アプリ全体のテストは不要 |
-| Codex設定 | TOMLの構文、厳密な設定診断、新規セッションでの適用を確認 |
 | コード | 関連テストと `npm run typecheck` を実行し、引き渡し前に `npm run verify` を1回通す |
 | UI | コードの検証に加え、対応Skillの画面基準とPlaywrightの結果を確認 |
 | 検証失敗 | 原因を調べて修正し、必要な検証を再実行。未解決なら完了条件未達として報告 |
