@@ -1,7 +1,7 @@
 export const SESSION_COOKIE = "__Host-session";
 export const LOCAL_SESSION_COOKIE = "character-taste-session";
 
-export function readCookie(header: string | undefined, name: string): string | undefined {
+function readCookie(header: string | undefined, name: string): string | undefined {
   if (!header) return undefined;
   for (const part of header.split(";")) {
     const [key, ...value] = part.trim().split("=");

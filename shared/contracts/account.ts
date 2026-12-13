@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { text } from "./validation";
 
-export const usernameSchema = text(32, "ユーザー名を入力してください");
+const usernameSchema = text(32, "ユーザー名を入力してください");
 
 export const registrationSchema = z.object({
   username: usernameSchema,

@@ -4,7 +4,7 @@ import { responseChannelValues } from "../response-channels";
 import { darkResponseChannelSchema, responseChannelSchema } from "./taxonomy";
 import { optionalText, text } from "./validation";
 
-export const preferenceInputSchema = z.object({
+const preferenceInputSchema = z.object({
   likedReasons: optionalText(4_000),
   dislikedReasons: optionalText(4_000),
   responseChannels: z
@@ -15,16 +15,14 @@ export const preferenceInputSchema = z.object({
   valueStanceNote: optionalText(2_000),
 });
 
-export type PreferenceInput = z.infer<typeof preferenceInputSchema>;
-
-export const commonEntryFields = {
+const commonEntryFields = {
   preferenceContext: optionalText(2_000),
   referenceMaterial: optionalText(20_000),
   userCharacterView: optionalText(4_000),
   preference: preferenceInputSchema,
 };
 
-export const identityResolutionSchema = z.discriminatedUnion("mode", [
+const identityResolutionSchema = z.discriminatedUnion("mode", [
   z.object({ mode: z.literal("new") }),
   z.object({
     mode: z.literal("reuse"),
@@ -35,7 +33,7 @@ export const identityResolutionSchema = z.discriminatedUnion("mode", [
 
 export type IdentityResolution = z.infer<typeof identityResolutionSchema>;
 
-export const existingEntryDraftSchema = z
+const existingEntryDraftSchema = z
   .object({
     ...commonEntryFields,
     registrationType: z.literal("existing"),
@@ -46,7 +44,7 @@ export const existingEntryDraftSchema = z
   })
   .strict();
 
-export const customizedExistingEntryDraftSchema = z
+const customizedExistingEntryDraftSchema = z
   .object({
     ...commonEntryFields,
     registrationType: z.literal("customized_existing"),
@@ -60,7 +58,7 @@ export const customizedExistingEntryDraftSchema = z
   })
   .strict();
 
-export const originalEntryDraftSchema = z
+const originalEntryDraftSchema = z
   .object({
     ...commonEntryFields,
     registrationType: z.literal("original"),
@@ -77,12 +75,8 @@ export const entrySubmissionSchema = z.discriminatedUnion("registrationType", [
 
 export const entryReanalysisSchema = z.object({ draft: entrySubmissionSchema });
 
-export type EntryReanalysisInput = z.infer<typeof entryReanalysisSchema>;
-
-export const entryDraftSchema = entrySubmissionSchema;
-
 /** Validated input with defaults and text normalization applied. */
-export type EntryDraft = z.output<typeof entryDraftSchema>;
+export type EntryDraft = z.output<typeof entrySubmissionSchema>;
 
 /** Wire input for registration and reanalysis; optional fields may be omitted. */
 export type EntrySubmission = z.input<typeof entrySubmissionSchema>;
@@ -101,7 +95,7 @@ export const darkArchetypeHintSchema = z.enum([
   "other_dark",
 ]);
 
-export const darkContextSchema = z
+const darkContextSchema = z
   .object({
     focusDescription: text(2_000, "注目するダーク状態・役割を入力してください"),
     archetypeHints: z.array(darkArchetypeHintSchema).max(10).default([]),
@@ -119,7 +113,7 @@ export const darkContextSchema = z
 
 export type DarkContext = z.infer<typeof darkContextSchema>;
 
-export const darkPreferenceInputSchema = z.object({
+const darkPreferenceInputSchema = z.object({
   likedReasons: optionalText(4_000),
   dislikedReasons: optionalText(4_000),
   responseChannels: z
@@ -130,9 +124,7 @@ export const darkPreferenceInputSchema = z.object({
   valueStanceNote: optionalText(2_000),
 });
 
-export type DarkPreferenceInput = z.infer<typeof darkPreferenceInputSchema>;
-
-export const darkCommonEntryFields = {
+const darkCommonEntryFields = {
   preferenceContext: optionalText(2_000),
   referenceMaterial: optionalText(20_000),
   userCharacterView: optionalText(4_000),
@@ -140,7 +132,7 @@ export const darkCommonEntryFields = {
   preference: darkPreferenceInputSchema,
 };
 
-export const darkExistingEntryDraftSchema = z
+const darkExistingEntryDraftSchema = z
   .object({
     ...darkCommonEntryFields,
     registrationType: z.literal("existing"),
@@ -151,7 +143,7 @@ export const darkExistingEntryDraftSchema = z
   })
   .strict();
 
-export const darkCustomizedExistingEntryDraftSchema = z
+const darkCustomizedExistingEntryDraftSchema = z
   .object({
     ...darkCommonEntryFields,
     registrationType: z.literal("customized_existing"),
@@ -165,7 +157,7 @@ export const darkCustomizedExistingEntryDraftSchema = z
   })
   .strict();
 
-export const darkOriginalEntryDraftSchema = z
+const darkOriginalEntryDraftSchema = z
   .object({
     ...darkCommonEntryFields,
     registrationType: z.literal("original"),
@@ -192,7 +184,7 @@ export type AnyEntrySubmission = EntrySubmission | DarkEntrySubmission;
 
 export type AnyEntryReanalysisInput = { draft: AnyEntryDraft };
 
-export const anyEntryDraftSchema = z.union([entryDraftSchema, darkEntrySubmissionSchema]);
+export const anyEntryDraftSchema = z.union([entrySubmissionSchema, darkEntrySubmissionSchema]);
 
 export const identityCandidateRequestSchema = z.object({
   workTitle: text(200),

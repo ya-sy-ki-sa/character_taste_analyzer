@@ -1,7 +1,7 @@
 import type { DarkContext } from "../../../shared/contracts/entries";
 import type { FormState } from "./form-state";
 
-export const darkArchetypeOptions: Array<{ value: DarkContext["archetypeHints"][number]; label: string }> = [
+const darkArchetypeOptions: Array<{ value: DarkContext["archetypeHints"][number]; label: string }> = [
   { value: "villain", label: "ヴィラン" },
   { value: "villain_protagonist", label: "ヴィラン主人公" },
   { value: "antagonistic_rival", label: "悪役ライバル" },

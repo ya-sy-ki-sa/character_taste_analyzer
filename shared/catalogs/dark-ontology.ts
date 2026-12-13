@@ -230,5 +230,3 @@ export const darkOntologySeeds: DarkOntologySeed[] = concepts.flatMap(([group, c
     };
   }),
 );
-
-export const darkOntologyByKey = new Map(darkOntologySeeds.map((item) => [item.stableKey, item]));

@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { anyGeneratedCharacterCandidateSchema, generationModeSchema } from "./generation";
 
-export const generationOptionSchema = z
+const generationOptionSchema = z
   .object({
     id: z.string(),
     ordinal: z.number(),
@@ -11,7 +11,7 @@ export const generationOptionSchema = z
   .meta({ id: "GenerationOption" });
 export type GenerationOption = z.infer<typeof generationOptionSchema>;
 
-export const feedbackRowSchema = z
+const feedbackRowSchema = z
   .object({
     id: z.string(),
     characterName: z.string(),
@@ -21,7 +21,6 @@ export const feedbackRowSchema = z
     preference: z.object({ label: z.string(), polarity: z.string(), responseChannel: z.string(), scope: z.string() }),
   })
   .meta({ id: "FeedbackRow" });
-export type FeedbackRow = z.infer<typeof feedbackRowSchema>;
 
 export const feedbackResponseSchema = z
   .object({
@@ -31,7 +30,7 @@ export const feedbackResponseSchema = z
   .meta({ id: "FeedbackResponse" });
 export type FeedbackResponse = z.infer<typeof feedbackResponseSchema>;
 
-export const generationSnapshotItemSchema = z
+const generationSnapshotItemSchema = z
   .object({
     id: z.string(),
     type: z.string(),

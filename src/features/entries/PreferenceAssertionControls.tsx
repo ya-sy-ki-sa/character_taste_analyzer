@@ -4,7 +4,7 @@ import { type DarkResponseChannel, darkResponseChannelCatalog } from "../../../s
 import { type ResponseChannel, responseChannelCatalog } from "../../../shared/response-channels";
 import type { PreferenceMutationHandler } from "./review-types";
 
-export function PreferenceAssertionForm({
+function PreferenceAssertionForm({
   initial,
   domain,
   ontologyAttributes,

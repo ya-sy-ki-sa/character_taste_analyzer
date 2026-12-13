@@ -1,6 +1,6 @@
 import type { AnyGeneratedCharacterCandidate } from "../../../shared/contracts/generation";
 
-export const settingSections = [
+const settingSections = [
   ["identity", "人物像"],
   ["appearance", "外見"],
   ["personality", "性格"],

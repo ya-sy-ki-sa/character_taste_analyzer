@@ -54,7 +54,7 @@ export function refinedFakePreferences<T extends AnyPreferenceCandidate>(
   } as T;
 }
 
-export const keywordAttributes: Array<[RegExp, string, string]> = [
+const keywordAttributes: Array<[RegExp, string, string]> = [
   [/ヴィラン|悪役/iu, "role.villain", "ヴィラン"],
   [/端役|モブ|背景/iu, "role.minor", "端役"],
   [/一場面|場面限定/iu, "role.scene_limited", "一場面限定"],
@@ -107,7 +107,7 @@ export const darkKeywordAttributes: Array<[RegExp, `dark.${string}`, string]> = 
   [/カリスマ/iu, "dark.expression.dangerous_charisma", "危険なカリスマ"],
 ];
 
-export function darkInputText(payload: DarkEntryDraft): string {
+function darkInputText(payload: DarkEntryDraft): string {
   return [
     payload.darkContext.focusDescription,
     payload.darkContext.beforeState,

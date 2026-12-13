@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const jobViewSchema = z
+const jobViewSchema = z
   .object({
     id: z.string(),
     job_type: z.string(),
@@ -39,6 +39,4 @@ export const jobRetryResultSchema = z
     }),
   ])
   .meta({ id: "JobRetryResult" });
-export type JobView = z.infer<typeof jobViewSchema>;
-export type JobResponse = z.infer<typeof jobResponseSchema>;
 export type JobRetryResult = z.infer<typeof jobRetryResultSchema>;

@@ -3,11 +3,11 @@ import { evidenceReferenceSchema } from "./evidence";
 import { preferenceCandidateSchema } from "./preference";
 import { understandingAuditSchema } from "./understanding-quality";
 
-export const semanticSupportSchema = z.object({
+const semanticSupportSchema = z.object({
   verdict: z.enum(["supported", "partial", "unsupported", "contradicted", "unverifiable"]),
   reason: z.string().trim().min(1).max(500),
 });
-export const scopedPropositionSchema = z.object({
+const scopedPropositionSchema = z.object({
   verdict: z.enum(["consistent", "mismatch", "uncertain"]),
   reason: z.string().trim().min(1).max(500),
   actor: z.string().max(300).nullable(),
@@ -17,8 +17,8 @@ export const scopedPropositionSchema = z.object({
   negatedProposition: z.string().max(1_000).nullable(),
   anchors: z.array(evidenceReferenceSchema).max(3),
 });
-export const auditedEvidenceSchema = evidenceReferenceSchema.safeExtend({ supportAssessment: semanticSupportSchema });
-export const evidenceSetAssessmentSchema = semanticSupportSchema.extend({
+const auditedEvidenceSchema = evidenceReferenceSchema.safeExtend({ supportAssessment: semanticSupportSchema });
+const evidenceSetAssessmentSchema = semanticSupportSchema.extend({
   evidenceIndexes: z.array(z.number().int().min(0).max(2)).max(3),
 });
 const auditFields = {

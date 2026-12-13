@@ -13,11 +13,7 @@ import { UNDERSTANDING_INFORMATION_POLICY } from "../../llm/prompts/understandin
 
 export { understandingAspectLabels } from "../../../shared/understanding-aspects";
 
-export {
-  UNDERSTANDING_COMPLETENESS_INSTRUCTION,
-  UNDERSTANDING_INFORMATION_INSTRUCTION,
-  UNDERSTANDING_INFORMATION_POLICY,
-} from "../../llm/prompts/understanding";
+export { UNDERSTANDING_INFORMATION_POLICY } from "../../llm/prompts/understanding";
 
 export function assessUnderstandingInformation(
   candidate: UnderstandingAudit,

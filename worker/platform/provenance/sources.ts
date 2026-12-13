@@ -6,10 +6,7 @@ import * as repository from "./repositories/sources";
 import { canonicalSourceUrl } from "./urls";
 import type { ProvenanceSource } from "./verifier";
 
-export {
-  ProvenanceVerificationError,
-  verifyEvidenceReference,
-} from "./verifier";
+export { ProvenanceVerificationError } from "./verifier";
 
 /** Keep fetched external bodies out of model context without changing verification sources. */
 export function provenanceForPrompt(sources: ProvenanceSource[]): ProvenanceSource[] {
@@ -157,24 +154,4 @@ export async function prepareExternalProvenanceSources(
     sources: completed.map((result) => result.source),
     statements: completed.flatMap((result) => result.statements),
   };
-}
-
-export async function persistExternalProvenanceSources(
-  env: Env,
-  ownerUserId: string,
-  sourceSetId: string | null,
-  sources: Array<{
-    url: string;
-    title: string;
-    excerpt?: string;
-    provider?: string;
-    trustReason?: string;
-  }>,
-): Promise<ProvenanceSource[]> {
-  const prepared = await prepareExternalProvenanceSources(env, ownerUserId, sourceSetId, sources);
-  if (prepared.statements.length) {
-    const saved = await env.DB.batch(prepared.statements);
-    if (saved.some((item) => !item.success)) throw new Error("D1_PROVENANCE_SOURCE_FAILED");
-  }
-  return prepared.sources;
 }

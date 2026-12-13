@@ -49,13 +49,13 @@ export const generationValidationReportSchema = z.object({
 
 export type GenerationValidationReport = z.infer<typeof generationValidationReportSchema>;
 
-export const generatedTraitSchema = z.object({
+const generatedTraitSchema = z.object({
   label: z.string().min(1).max(200),
   description: z.string().min(1).max(1_000),
   expressions: z.array(z.string().max(500)).max(20),
 });
 
-export const generatedSectionSchema = z.object({
+const generatedSectionSchema = z.object({
   summary: z.string().min(1).max(3_000),
   traits: z.array(generatedTraitSchema).min(1).max(30),
 });

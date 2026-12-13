@@ -1,13 +1,13 @@
 import { z } from "zod";
 import { evidenceReferenceSchema } from "./evidence";
 
-export const sourceAssessmentSchema = z.object({
+const sourceAssessmentSchema = z.object({
   coverage: z.enum(["sufficient", "partial", "minimal", "none"]),
   limitations: z.array(z.string().max(1_000)).max(50),
   modelKnowledgeUsed: z.boolean(),
 });
 
-export const understandingSummarySchema = z.object({
+const understandingSummarySchema = z.object({
   identity: z.string().min(1).max(2_000),
   narrativeRole: z.array(z.string().max(200)).max(20),
   moralityOrientation: z.array(z.string().max(200)).max(20),

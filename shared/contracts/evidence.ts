@@ -26,5 +26,3 @@ export const preferenceAssertionContextSchema = z.object({
   conditions: z.array(z.string().min(1).max(500)).max(10),
   exceptions: z.array(z.string().min(1).max(500)).max(10),
 });
-
-export type PreferenceAssertionContext = z.infer<typeof preferenceAssertionContextSchema>;

@@ -36,7 +36,7 @@ async function loadValueStances(
   return all<ValueStanceRow>(repository.selectValueStanceAssertions(env.DB, bindings));
 }
 
-export async function rebuildProfile(
+async function rebuildProfile(
   env: Env,
   ownerUserId: string,
   _cause: string,

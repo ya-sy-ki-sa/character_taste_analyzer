@@ -2,7 +2,7 @@ import { type FormEvent, useState } from "react";
 import { valueOrientationLabel, valueStanceLabel } from "../../../shared/value-stance-labels";
 import type { PreferenceMutationHandler } from "./review-types";
 
-export const orientationOptions = [
+const orientationOptions = [
   "evil",
   "immoral",
   "indifferent_to_good",
@@ -12,9 +12,9 @@ export const orientationOptions = [
   "mixed",
 ] as const;
 
-export const stanceOptions = ["affirm", "accept", "indifferent", "ambivalent", "reject", "unspecified"] as const;
+const stanceOptions = ["affirm", "accept", "indifferent", "ambivalent", "reject", "unspecified"] as const;
 
-export function ValueStanceForm({
+function ValueStanceForm({
   initial,
   disabled,
   onCancel,

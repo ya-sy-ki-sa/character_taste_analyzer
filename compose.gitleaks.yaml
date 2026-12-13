@@ -1,0 +1,26 @@
+name: character-taste-gitleaks
+services:
+  gitleaks:
+    image: ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+    network_mode: none
+    volumes:
+      - .:/repo:ro
+    working_dir: /repo
+    environment:
+      GIT_CONFIG_COUNT: "1"
+      GIT_CONFIG_KEY_0: safe.directory
+      GIT_CONFIG_VALUE_0: /repo
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        set -o pipefail
+        git rev-parse --verify HEAD >/dev/null
+        gitleaks git --log-opts="--all HEAD" --config /repo/.gitleaks.toml --redact --no-banner --verbose
+        gitleaks git --staged --config /repo/.gitleaks.toml --redact --no-banner --verbose
+        # Copy only existing tracked and non-ignored untracked files, including unstaged edits.
+        mkdir /tmp/worktree
+        git ls-files --cached --others --exclude-standard -z |
+          while IFS= read -r -d '' path; do
+            if [ -f "$$path" ] && [ ! -L "$$path" ]; then printf '%s\0' "$$path"; fi
+          done | cpio -0pd /tmp/worktree
+        gitleaks dir --config /repo/.gitleaks.toml --redact --no-banner --verbose /tmp/worktree

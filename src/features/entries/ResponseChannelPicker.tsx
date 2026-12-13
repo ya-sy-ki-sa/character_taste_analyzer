@@ -9,9 +9,9 @@ import {
 
 export const popularChannelOptions = responseChannelCatalog.filter((item) => item.tier === "popular");
 
-export const detailedChannelOptions = responseChannelCatalog.filter((item) => item.tier === "detail");
+const detailedChannelOptions = responseChannelCatalog.filter((item) => item.tier === "detail");
 
-export function ResponseChannelOption({
+function ResponseChannelOption({
   option,
   selected,
   onChange,

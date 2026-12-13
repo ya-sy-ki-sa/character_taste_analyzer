@@ -36,7 +36,7 @@ export function fakeValidationReport(
   };
 }
 
-export function traits(labels: string[], fallback: string) {
+function traits(labels: string[], fallback: string) {
   return (labels.length ? labels : [fallback]).slice(0, 8).map((label) => ({
     label,
     description: `${label}を行動と選択に一貫して表す。`,

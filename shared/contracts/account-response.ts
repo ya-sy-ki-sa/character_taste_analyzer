@@ -2,7 +2,7 @@ import { z } from "zod";
 import { sessionUserSchema } from "../membership";
 import { understandingEvidenceSummarySchema } from "./understanding-evidence";
 
-export const registeredUserSchema = sessionUserSchema
+const registeredUserSchema = sessionUserSchema
   .extend({ status: z.enum(["pending", "active"]) })
   .meta({ id: "RegisteredUser" });
 export const registrationResultSchema = z

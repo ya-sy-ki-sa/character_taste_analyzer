@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
-import { entryDraftSchema } from "../shared/contracts/entries";
+import { entrySubmissionSchema } from "../shared/contracts/entries";
 import type { UnderstandingCandidate } from "../shared/contracts/understanding";
 import { type UnderstandingAudit, understandingAuditSchema } from "../shared/contracts/understanding-quality";
 import { understandingAspects } from "../shared/understanding-aspects";
@@ -20,7 +20,7 @@ import type { Env } from "../worker/types";
 import sparseFixtures from "./fixtures/sparse-understanding.json";
 import { concreteAudit, frozenAudit } from "./support/understanding-audit";
 
-const payload = entryDraftSchema.parse({
+const payload = entrySubmissionSchema.parse({
   registrationType: "existing",
   workTitle: "テスト作品",
   characterName: "テスト人物",
@@ -147,7 +147,7 @@ describe("character understanding completeness", () => {
   it("repairs unexplained partial gaps and keeps original-character research disabled", async () => {
     const partial = known();
     partial.uncertainties = [];
-    const original = entryDraftSchema.parse({
+    const original = entrySubmissionSchema.parse({
       registrationType: "original",
       characterName: "創作人物",
       characterBasicInfo: "仲間の危機に助けに向かう",
@@ -256,7 +256,7 @@ describe("sparse character understanding", () => {
       summaryIndexes: [],
       assertionIndexes: [],
     };
-    const draft = entryDraftSchema.parse({
+    const draft = entrySubmissionSchema.parse({
       registrationType: "original",
       characterName: "一場面の端役",
       characterBasicInfo: "仲間の危機に助けに向かう",
@@ -274,7 +274,7 @@ describe("sparse character understanding", () => {
 
   it.each(["base", "target"] as const)("preserves customized %s boundaries during completion", async (stage) => {
     const candidate = frozenAudit(sparseFixtures[0]);
-    const draft = entryDraftSchema.parse({
+    const draft = entrySubmissionSchema.parse({
       registrationType: "customized_existing",
       representationType: "alternate_setting",
       workTitle: "原典",

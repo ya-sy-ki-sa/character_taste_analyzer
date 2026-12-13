@@ -40,29 +40,3 @@ export function insertRequestRateLimits(
   `)
     .bind(...bindings);
 }
-
-export function insertUsageDaily(
-  db: D1Database,
-  bindings: readonly [date: unknown, userId: unknown, capability: unknown, value3: unknown],
-): D1PreparedStatement {
-  return db
-    .prepare(`
-    INSERT INTO usage_daily (usage_date, user_id, capability, accepted_count, updated_at)
-    VALUES (?, ?, ?, 1, ?)
-    ON CONFLICT(usage_date, user_id, capability)
-    DO UPDATE SET accepted_count = accepted_count + 1, updated_at = excluded.updated_at
-    RETURNING accepted_count AS count
-  `)
-    .bind(...bindings);
-}
-
-export function updateUsageDaily(
-  db: D1Database,
-  bindings: readonly [date: unknown, userId: unknown, capability: unknown],
-): D1PreparedStatement {
-  return db
-    .prepare(
-      `UPDATE usage_daily SET accepted_count = accepted_count - 1, rejected_count = rejected_count + 1 WHERE usage_date = ? AND user_id = ? AND capability = ?`,
-    )
-    .bind(...bindings);
-}

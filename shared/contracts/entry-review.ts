@@ -12,7 +12,7 @@ const understandingSummaryViewSchema = z.record(
   z.union([z.string(), z.array(z.string()), darkStateModelSchema]),
 );
 
-export const evidenceDetailSchema = z
+const evidenceDetailSchema = z
   .object({
     id: z.string(),
     verificationStatus: z.string(),
@@ -29,7 +29,7 @@ export const evidenceDetailSchema = z
   .meta({ id: "EvidenceDetail" });
 export type EvidenceDetail = z.infer<typeof evidenceDetailSchema>;
 
-export const customizationDeltaDetailSchema = z
+const customizationDeltaDetailSchema = z
   .object({
     id: z.string(),
     operation: z.string(),
@@ -42,7 +42,7 @@ export const customizationDeltaDetailSchema = z
   .meta({ id: "CustomizationDeltaDetail" });
 export type CustomizationDeltaDetail = z.infer<typeof customizationDeltaDetailSchema>;
 
-export const characterAssertionDetailSchema = z
+const characterAssertionDetailSchema = z
   .object({
     id: z.string(),
     raw_label: z.string(),

@@ -1,0 +1,10 @@
+{
+  "$schema": "./node_modules/knip/schema.json",
+  "entry": [
+    "src/main.tsx",
+    "scripts/lib/contract-assets.ts",
+    "evaluation/{run,cases,metrics,report}.ts",
+    "scripts/{audit-live-persona-corrections,audit-live-persona-profiles,compare-live-personas,grade-live-personas,report-live-personas,watch-live-persona-grading}.mjs"
+  ],
+  "project": ["**/*.{ts,tsx,mjs,js}", "!archive/**", "!contracts/generated/**"]
+}

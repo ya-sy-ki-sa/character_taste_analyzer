@@ -1,12 +1,9 @@
 import type { CitationIssue } from "../../../shared/contracts/citations";
-import { CitationRegistry } from "./registry";
-import { canonicalSourceUrl } from "./urls";
-
-export { canonicalSourceUrl } from "./urls";
-
 import type { EvidenceReference } from "../../../shared/contracts/evidence";
 import { canonicalEntryInputPointer } from "../../../shared/entry-input";
 import { sha256Hex } from "../../lib/crypto";
+import { CitationRegistry } from "./registry";
+import { canonicalSourceUrl } from "./urls";
 
 export type ProvenanceSource = {
   sourceId: string;

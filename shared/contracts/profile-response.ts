@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { darkResponseChannelSchema, responseChannelSchema } from "./taxonomy";
 
-export const profileDimensionSchema = z
+const profileDimensionSchema = z
   .object({
     id: z.string(),
     stableKey: z.string(),
@@ -22,7 +22,7 @@ export const profileDimensionSchema = z
   .meta({ id: "ProfileDimension" });
 export type ProfileDimension = z.infer<typeof profileDimensionSchema>;
 
-export const profileViewSchema = z
+const profileViewSchema = z
   .object({
     projectionId: z.string(),
     generation: z.number(),
@@ -45,7 +45,7 @@ export const profileViewSchema = z
   .meta({ id: "ProfileView" });
 export type ProfileView = z.infer<typeof profileViewSchema>;
 
-export const projectionFreshnessSchema = z
+const projectionFreshnessSchema = z
   .object({
     status: z.union([z.literal("fresh"), z.literal("rebuilding"), z.literal("unavailable"), z.literal("failed")]),
     desiredGeneration: z.number(),

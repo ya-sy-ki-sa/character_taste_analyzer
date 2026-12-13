@@ -18,7 +18,6 @@ export const aspectAssessmentsSchema = z.strictObject({
   relationships: aspectAssessmentSchema,
   expression: aspectAssessmentSchema,
 });
-export type AspectAssessments = z.infer<typeof aspectAssessmentsSchema>;
 
 /** Only the standard audit requires this assessment; generation and dark contracts stay independent. */
 export const understandingAuditSchema = understandingCandidateSchema

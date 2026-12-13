@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export function containsForbiddenControl(value: string): boolean {
+function containsForbiddenControl(value: string): boolean {
   return Array.from(value).some((character) => {
     const point = character.codePointAt(0) ?? 0;
     return (point <= 0x1f && point !== 0x09 && point !== 0x0a) || point === 0x7f;

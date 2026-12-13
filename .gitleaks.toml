@@ -1,0 +1,15 @@
+[extend]
+useDefault = true
+
+# Only these sourceHashes in the frozen quality reports, including their former paths.
+[[rules]]
+id = "generic-api-key"
+[[rules.allowlists]]
+condition = "AND"
+paths = ['''(?:^|/)(?:archive|docs)/evaluations/quality/(?:after-openai-v3|generation-dark-openai-v[234])\.json$''']
+regexTarget = "line"
+regexes = [
+  '''^\s*"worker/auth\.ts": "edbe69a2b5336b49b1d646c17df6e2889db0d6a23ddff63626b99b06282fea94"[,]?\s*$''',
+  '''^\s*"worker/openapi\.ts": "f5fd75c9cf9456af125bba600ff4ab4173565d2f2f12e7a2efbd2423691ef74b"[,]?\s*$''',
+  '''^\s*"worker/routes/auth\.ts": "05c7de483a04d1145697d1a2a972cade4b03ebdf7230fc86439b29a8ac96da86"[,]?\s*$''',
+]

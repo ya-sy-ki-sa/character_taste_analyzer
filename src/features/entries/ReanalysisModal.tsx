@@ -43,7 +43,7 @@ export function ReanalysisModal({
   );
 }
 
-export function ReanalysisForm({
+function ReanalysisForm({
   entryId,
   domain,
   draft,

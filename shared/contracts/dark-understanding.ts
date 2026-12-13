@@ -40,8 +40,6 @@ export const darkStateModelSchema = z.object({
   recoveryOrAfter: z.string().max(2_000).nullable(),
 });
 
-export type DarkStateModel = z.infer<typeof darkStateModelSchema>;
-
 export const darkBaselineUnderstandingSchema = z.object({
   identity: z.string().min(1).max(2_000),
   narrativeRole: z.array(z.string().max(500)).max(20),

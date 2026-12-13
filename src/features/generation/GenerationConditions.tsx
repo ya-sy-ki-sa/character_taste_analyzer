@@ -12,7 +12,7 @@ export const modes: Array<{ id: GenerationRequestInput["mode"]; symbol: string; 
     { id: "exploratory", symbol: "✦", title: "探索", description: "禁止条件を守りつつ、意外な組合せを探します。" },
   ];
 
-export function snapshotScopeLabel(conditions: Record<string, unknown>[]): string {
+function snapshotScopeLabel(conditions: Record<string, unknown>[]): string {
   const labels = [...new Set(conditions.map(snapshotConditionLabel).filter(Boolean))];
   return labels.length ? `・${labels.join(" ／ ")}` : "";
 }

@@ -19,7 +19,7 @@ type SessionRow = {
   expires_at: string;
 };
 
-export async function resolveSession(env: Env, cookieHeader?: string): Promise<Session | undefined> {
+async function resolveSession(env: Env, cookieHeader?: string): Promise<Session | undefined> {
   const token = readSessionCookie(cookieHeader, env.ENVIRONMENT);
   if (!token) return undefined;
   const tokenDigest = await sha256Hex(token);
@@ -155,20 +155,5 @@ export async function verifyTurnstile(
     result.hostname !== expectedHostname
   ) {
     throw new HTTPException(400, { message: "ボット確認に失敗しました。再試行してください" });
-  }
-}
-
-export async function enforceQuota(env: Env, userId: string, capability: "analysis" | "generation"): Promise<void> {
-  const date = nowIso().slice(0, 10);
-  const limit = boundedInteger(
-    capability === "analysis" ? env.ANALYSIS_DAILY_QUOTA : env.GENERATION_DAILY_QUOTA,
-    capability === "analysis" ? 30 : 10,
-  );
-  const result = await repository
-    .insertUsageDaily(env.DB, [date, userId, capability, nowIso()])
-    .first<{ count: number }>();
-  if ((result?.count ?? 0) > limit) {
-    await repository.updateUsageDaily(env.DB, [date, userId, capability]).run();
-    throw new HTTPException(429, { message: `本日の${capability === "analysis" ? "解析" : "生成"}上限に達しました` });
   }
 }

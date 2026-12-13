@@ -40,7 +40,7 @@
     "secret:scan": "node scripts/check-secrets.mjs",
     "licenses:generate": "node scripts/generate-third-party-licenses.mjs",
     "licenses:check": "node scripts/generate-third-party-licenses.mjs --check",
-    "verify": "npm run format:check && npm run lint && npm run typecheck && npm run test:coverage && npm run contracts && npm run architecture:check && npm run licenses:check && npm run build && npm run secret:scan && npm run bundle:budget && npm run test:e2e && npm run sonar",
+    "verify": "npm run format:check && npm run lint && npm run knip && npm run gitleaks && npm run typecheck && npm run test:coverage && npm run contracts && npm run architecture:check && npm run licenses:check && npm run build && npm run secret:scan && npm run bundle:budget && npm run test:e2e && npm run sonar",
     "sonar": "node scripts/sonar.mjs",
     "eval:quality": "node scripts/run-quality-evaluation.mjs",
     "eval:personas:freeze": "node scripts/freeze-live-personas.mjs",
@@ -49,7 +49,10 @@
     "assets:check": "node scripts/generate-assets.mjs --check",
     "architecture:check": "node scripts/check-architecture.mjs",
     "sonar:start": "node scripts/sonar.mjs --start",
-    "sonar:stop": "node scripts/sonar.mjs --stop"
+    "sonar:stop": "node scripts/sonar.mjs --stop",
+    "knip": "knip --no-suppressions",
+    "knip:full": "knip --no-suppressions",
+    "gitleaks": "docker compose -f compose.gitleaks.yaml run --rm --no-deps gitleaks"
   },
   "dependencies": {
     "@hono/zod-openapi": "1.6.4",
@@ -68,7 +71,6 @@
     "@babel/parser": "8.1.7",
     "@biomejs/biome": "2.6.10",
     "@cloudflare/vite-plugin": "1.72.2",
-    "@cloudflare/workers-types": "5.20261210.1",
     "@playwright/test": "1.66.0",
     "@testing-library/jest-dom": "8.0.0",
     "@testing-library/react": "16.3.3",
@@ -78,6 +80,7 @@
     "@vitejs/plugin-react": "6.3.1",
     "@vitest/coverage-v8": "5.1.2",
     "jsdom": "31.2.0",
+    "knip": "6.55.0",
     "miniflare": "5.20261208.1",
     "typescript": "7.0.2",
     "vite": "8.4.2",

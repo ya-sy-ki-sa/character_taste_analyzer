@@ -3,7 +3,7 @@ export type WorkflowBinding<T> = {
   get(id: string): Promise<{ id: string }>;
 };
 
-export type AiBinding = {
+type AiBinding = {
   run(model: string, input: Record<string, unknown>, options: { gateway: { id: string } }): Promise<unknown>;
 };
 
@@ -85,7 +85,7 @@ export type Session = {
 
 export type AppEnv = { Bindings: Env; Variables: AppVariables };
 
-export type AppVariables = {
+type AppVariables = {
   requestId: string;
   session?: Session;
 };

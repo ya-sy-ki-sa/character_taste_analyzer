@@ -1,7 +1,7 @@
 import { decodeHTML } from "entities/decode";
 
 /** Verification-only document retrieval. Never append this text to LLM requests. */
-export type DocumentResult = { text: string; status: string };
+type DocumentResult = { text: string; status: string };
 export type DocumentLoader = (url: string) => Promise<DocumentResult>;
 const MAX_BYTES = 1_000_000;
 

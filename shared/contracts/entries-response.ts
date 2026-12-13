@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { registrationTypeSchema } from "./taxonomy";
 
-export const entrySummarySchema = z
+const entrySummarySchema = z
   .object({
     id: z.string(),
     registrationType: registrationTypeSchema,
@@ -45,7 +45,7 @@ export const entryReanalysisResultSchema = entryCreationSchema
   .meta({ id: "EntryReanalysisResult" });
 export type EntryCreation = z.infer<typeof entryCreationSchema>;
 export type EntryReanalysisResult = z.infer<typeof entryReanalysisResultSchema>;
-export const identityCandidateSchema = z
+const identityCandidateSchema = z
   .object({
     workId: z.string().nullable(),
     characterIdentityId: z.string(),

@@ -2,7 +2,7 @@ import { type FormEvent, useState } from "react";
 import type { CustomizationDeltaDetail } from "../../../shared/contracts/entry-review";
 import type { ReviewMutationHandler } from "./review-types";
 
-export const deltaOperationLabels: Record<string, { label: string; description: string }> = {
+const deltaOperationLabels: Record<string, { label: string; description: string }> = {
   add: { label: "新しく追加された設定", description: "原典にはない設定が追加されています。" },
   modify: { label: "内容が変更された設定", description: "原典の設定が別の内容に変わっています。" },
   remove: { label: "取り除かれた設定", description: "原典にある設定が、このキャラクター像では適用されません。" },
@@ -13,7 +13,7 @@ export const deltaOperationLabels: Record<string, { label: string; description: 
   unspecified: { label: "その他の変更", description: "登録内容から読み取った原典との差分です。" },
 };
 
-export const deltaOperationOptions = [
+const deltaOperationOptions = [
   { value: "add", label: "新しい設定を追加" },
   { value: "modify", label: "原典の設定を変更" },
   { value: "remove", label: "原典の設定を適用しない" },
@@ -24,9 +24,9 @@ export const deltaOperationOptions = [
   { value: "unspecified", label: "その他の変更" },
 ] as const;
 
-export type DeltaOperation = (typeof deltaOperationOptions)[number]["value"];
+type DeltaOperation = (typeof deltaOperationOptions)[number]["value"];
 
-export function DeltaReviewForm({
+function DeltaReviewForm({
   initial,
   targetId,
   disabled,

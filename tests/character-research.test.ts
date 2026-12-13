@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { type EntryDraft, entryDraftSchema } from "../shared/contracts/entries";
+import { type EntryDraft, entrySubmissionSchema } from "../shared/contracts/entries";
 import { collectCharacterResearch } from "../worker/features/analysis/research";
 import type { Env } from "../worker/types";
 
-const existing: EntryDraft = entryDraftSchema.parse({
+const existing: EntryDraft = entrySubmissionSchema.parse({
   registrationType: "existing",
   workTitle: "架空作品",
   characterName: "登場人物A",
@@ -104,7 +104,7 @@ describe("system-side character research", () => {
     vi.stubGlobal("fetch", fetchMock);
     const result = await collectCharacterResearch(
       env("workers_ai"),
-      entryDraftSchema.parse({
+      entrySubmissionSchema.parse({
         registrationType: "existing",
         workTitle: "NARUTO",
         characterName: "うずまきナルト",
@@ -194,7 +194,7 @@ describe("system-side character research", () => {
     );
     const result = await collectCharacterResearch(
       env("workers_ai"),
-      entryDraftSchema.parse({
+      entrySubmissionSchema.parse({
         ...existing,
         characterName: "Hero",
         workTitle: "Example Work",
@@ -243,7 +243,7 @@ describe("system-side character research", () => {
     );
     const result = await collectCharacterResearch(
       env("workers_ai"),
-      entryDraftSchema.parse({
+      entrySubmissionSchema.parse({
         ...existing,
         characterName: "Hero",
         workTitle: "Example Work",
@@ -278,7 +278,7 @@ describe("system-side character research", () => {
     vi.stubGlobal("fetch", fetchMock);
     const result = await collectCharacterResearch(
       env("workers_ai"),
-      entryDraftSchema.parse({
+      entrySubmissionSchema.parse({
         registrationType: "customized_existing",
         workTitle: "NARUTO",
         baseCharacterName: "うずまきナルト",
@@ -299,7 +299,7 @@ describe("system-side character research", () => {
     vi.stubGlobal("fetch", fetchMock);
     const result = await collectCharacterResearch(
       env("workers_ai"),
-      entryDraftSchema.parse({
+      entrySubmissionSchema.parse({
         registrationType: "original",
         characterName: "オリジナルA",
         characterBasicInfo: "自分で作ったオリジナルキャラクターの基本的な設定。",

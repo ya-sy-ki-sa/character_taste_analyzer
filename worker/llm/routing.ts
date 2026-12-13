@@ -3,7 +3,7 @@ import { type MembershipTier, membershipTierSchema } from "../../shared/membersh
 import type { Env } from "../types";
 import { type LlmOperation, LlmProviderError } from "./types";
 
-export const llmReasoningEffortSchema = z.enum(["none", "minimal", "low", "medium", "high", "xhigh", "max"]);
+const llmReasoningEffortSchema = z.enum(["none", "minimal", "low", "medium", "high", "xhigh", "max"]);
 export type LlmReasoningEffort = z.infer<typeof llmReasoningEffortSchema>;
 
 const routeSchema = z

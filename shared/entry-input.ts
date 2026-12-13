@@ -1,6 +1,6 @@
 import type { AnyEntryDraft, DarkEntryDraft } from "./contracts/entries";
 
-export function isDarkEntryDraft(draft: AnyEntryDraft): draft is DarkEntryDraft {
+function isDarkEntryDraft(draft: AnyEntryDraft): draft is DarkEntryDraft {
   return "darkContext" in draft;
 }
 

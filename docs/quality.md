@@ -2,7 +2,16 @@
 
 ## 品質ゲート
 
-`npm run verify` はformat、lint、TypeScript、coverage付きテスト、生成契約、アーキテクチャ、ライセンス、build、秘密値検査、バンドル予算、E2Eを実行します。[CI](../.github/workflows/verify.yml)も同じコマンドを使用します。
+`npm run verify` はformat、lint、Knip、Gitleaks、TypeScript、coverage付きテスト、生成契約、アーキテクチャ、ライセンス、build、秘密値検査、バンドル予算、E2Eを実行します。[CI](../.github/workflows/verify.yml)も同じコマンドを使用します。
+
+### KnipとGitleaks
+
+ローカルとGitHub Actionsの両方で実行します。Node.js 24と `npm ci` に加えて、Docker EngineとComposeが必要です。
+
+- `npm run knip` は未使用ファイル・依存関係・export、未解決の参照などを検査します。[解析設定](../knip.json)にはViteで動的に読み込むモジュールと手動実行の評価スクリプトも登録しています。
+- CIは `--no-suppressions` で既存の指摘も含めて検査します。`npm run knip:full` でも同じ全件検査を実行できます。未使用の候補は動的読み込みや外部からの参照を確認し、ファイル内だけで使う定義は `export` を外します。
+- `npm run gitleaks` は[固定版のDockerイメージ](../compose.gitleaks.yaml)で、取得済みの全参照とHEADの履歴、ステージ済み差分、作業ツリーの順に検査します。各段階で検出またはエラーがあると停止します。作業ツリーは追跡ファイルとGitで無視されていない未追跡の通常ファイルが対象です。履歴を全件検査するには浅いクローンを避けてください。
+- 検出値はログでマスクします。[検査設定](../.gitleaks.toml)では過去の評価レポート4件に含まれる既知のソースハッシュ行だけを例外にしています。既存の `npm run secret:scan` も併用します。
 
 ### ローカルのSonarQube
 

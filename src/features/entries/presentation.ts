@@ -1,4 +1,4 @@
-export const understandingSummaryLabels: Record<string, string> = {
+const understandingSummaryLabels: Record<string, string> = {
   narrativeRole: "物語での役割",
   moralityOrientation: "善悪・道徳的な傾向",
   goals: "目的・目標",
@@ -10,7 +10,7 @@ export const understandingSummaryLabels: Record<string, string> = {
   auditNotes: "整合性監査メモ",
 };
 
-export const darkStateLabels: Record<string, string> = {
+const darkStateLabels: Record<string, string> = {
   agencyOrigin: "主体性の由来",
   consent: "同意",
   awareness: "認識",

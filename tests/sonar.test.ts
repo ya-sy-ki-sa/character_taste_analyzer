@@ -1,10 +1,10 @@
 import { afterEach, expect, it, vi } from "vitest";
 
-const compose = vi.hoisted(() => vi.fn());
+const { compose, exists } = vi.hoisted(() => ({ compose: vi.fn(), exists: vi.fn(() => true) }));
 vi.mock("node:child_process", () => ({ execFileSync: compose }));
 vi.mock("node:fs", () => ({
   mkdirSync: vi.fn(),
-  existsSync: () => true,
+  existsSync: exists,
   readFileSync: () => JSON.stringify({ admin: "test", db: "test" }),
   writeFileSync: vi.fn(),
 }));
@@ -17,7 +17,13 @@ afterEach(() => {
 });
 
 async function runSonar(...args: string[]) {
-  vi.stubGlobal("process", { ...process, argv: ["node", "sonar.mjs", ...args] });
+  vi.stubGlobal("process", {
+    ...process,
+    exit: (code: number) => {
+      throw new Error(`exit ${code}`);
+    },
+    argv: ["node", "sonar.mjs", ...args],
+  });
   vi.stubEnv("GITHUB_ACTIONS", "false");
   // @ts-expect-error JavaScript CLI entry point
   await import("../scripts/sonar.mjs");
@@ -72,4 +78,34 @@ it("initializes a fresh server for dashboard use without starting a scan", async
   ]);
   expect(compose).toHaveBeenCalledTimes(1);
   expect(compose.mock.calls[0][1].slice(3)).toEqual(["up", "-d", "sonar"]);
+});
+
+it("stops a manually started dashboard without contacting the API", async () => {
+  const fetch = vi.fn();
+  vi.stubGlobal("fetch", fetch);
+  await expect(runSonar("--stop")).rejects.toThrow(/^exit 0$/u);
+  expect(compose).toHaveBeenCalledTimes(1);
+  expect(compose.mock.calls[0][1].slice(3)).toEqual(["stop"]);
+  expect(fetch).not.toHaveBeenCalled();
+});
+
+it("reports a missing Docker CLI before trying to start services", async () => {
+  exists.mockReturnValueOnce(true).mockReturnValue(false);
+  await expect(runSonar()).rejects.toThrow("Docker CLI not found");
+  expect(compose).not.toHaveBeenCalled();
+});
+
+it("stops both services if the local API rejects authentication", async () => {
+  vi.stubGlobal(
+    "fetch",
+    vi
+      .fn()
+      .mockResolvedValueOnce(Response.json({ status: "UP" }))
+      .mockResolvedValueOnce(new Response(null, { status: 401 })),
+  );
+  await expect(runSonar()).rejects.toThrow("authentication/validate: HTTP 401");
+  expect(compose.mock.calls.map(([, args]) => args.slice(3))).toEqual([
+    ["up", "-d", "sonar"],
+    ["stop", "sonar", "db"],
+  ]);
 });

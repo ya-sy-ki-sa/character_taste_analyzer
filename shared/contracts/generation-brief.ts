@@ -2,12 +2,12 @@ import { z } from "zod";
 import { generationModeSchema } from "./generation";
 import { analysisDomainSchema } from "./taxonomy";
 
-export const treatmentSchema = z
+const treatmentSchema = z
   .union([z.literal("required"), z.literal("include"), z.literal("explore"), z.literal("prohibit")])
   .meta({ id: "Treatment" });
 export type Treatment = z.infer<typeof treatmentSchema>;
 
-export const generationSelectionSchema = z
+const generationSelectionSchema = z
   .object({
     profileSnapshotItemId: z.string(),
     stableKey: z.string(),

@@ -7,13 +7,13 @@ import {
 } from "./taxonomy";
 import { optionalText, text } from "./validation";
 
-export const batchReviewSchema = z.object({
+const batchReviewSchema = z.object({
   decision: z.enum(["confirm_all", "confirm_selected", "reject_selected"]),
   targetIds: z.array(z.string().uuid()).max(300).default([]),
   reasonText: optionalText(2_000),
 });
 
-export const preferenceReviewAssertionFields = {
+const preferenceReviewAssertionFields = {
   rawLabel: text(200),
   attributeStableKey: z
     .string()
@@ -26,7 +26,7 @@ export const preferenceReviewAssertionFields = {
   strength: z.number().min(0).max(1),
 };
 
-export const preferenceReviewStanceFields = {
+const preferenceReviewStanceFields = {
   targetRef: text(500),
   stance: valueStanceSchema,
   orientation: valueOrientationSchema,
@@ -48,7 +48,7 @@ export type PreferenceReviewMutation = z.infer<typeof preferenceReviewMutationSc
 
 export const preferenceReviewRequestSchema = z.union([batchReviewSchema, preferenceReviewMutationSchema]);
 
-export const reviewDeltaFields = {
+const reviewDeltaFields = {
   operation: z.enum(["inherit", "add", "modify", "remove", "invert", "narrow_scope", "emphasize", "unspecified"]),
   beforeValue: z.string().trim().min(1).max(2_000).nullable(),
   afterValue: z.string().trim().min(1).max(2_000).nullable(),

@@ -2,27 +2,27 @@ import type { EvidenceDetail } from "../../../shared/contracts/entry-review";
 import { canonicalEntryInputPointer } from "../../../shared/entry-input";
 import { evidenceQuoteLabel } from "../../lib/analysis-labels";
 
-export const evidenceSourceProviderLabels: Record<string, string> = {
+const evidenceSourceProviderLabels: Record<string, string> = {
   wikipedia_ja: "日本語Wikipedia",
   wikipedia_en: "英語Wikipedia",
   wikidata: "Wikidata",
   openai_web_search: "OpenAI Web Search",
 };
 
-export const evidenceStatusLabels: Record<string, string> = {
+const evidenceStatusLabels: Record<string, string> = {
   verified_quote: "原文照合済み",
   source_attributed: "出典のみ確認",
   model_knowledge: "モデル知識",
   invalid: "根拠を検証できません",
 };
 
-export const evidenceInferenceLabels: Record<string, string> = {
+const evidenceInferenceLabels: Record<string, string> = {
   direct: "直接引用",
   paraphrase: "要約・言い換え",
   inferred: "推論",
 };
 
-export const inputPointerLabels: Record<string, string> = {
+const inputPointerLabels: Record<string, string> = {
   "/workTitle": "作品名",
   "/characterName": "キャラクター名",
   "/mediaType": "媒体種別",

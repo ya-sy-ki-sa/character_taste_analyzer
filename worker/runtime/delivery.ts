@@ -8,7 +8,7 @@ import { workflowInstanceIdForEvent } from "../platform/outbox/protocol";
 import type { OutboxPayload } from "../platform/outbox/write";
 import type { Env, WorkflowBinding } from "../types";
 
-export async function createOrGetWorkflow<Params>(
+async function createOrGetWorkflow<Params>(
   workflow: WorkflowBinding<Params>,
   id: string,
   params: Params,

@@ -51,7 +51,7 @@ export function randomToken(bytes = 32): string {
   return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replaceAll("=", "");
 }
 
-export function canonicalUuid(value: string): string {
+function canonicalUuid(value: string): string {
   return value.trim().toLocaleLowerCase("en-US");
 }
 

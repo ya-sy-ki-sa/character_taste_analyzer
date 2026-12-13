@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { loginSchema } from "../shared/contracts/account";
-import { type EntrySubmission, entryDraftSchema, entryReanalysisSchema } from "../shared/contracts/entries";
+import { type EntrySubmission, entryReanalysisSchema, entrySubmissionSchema } from "../shared/contracts/entries";
 import { generatedCharacterCandidateSchema, generationRequestInputSchema } from "../shared/contracts/generation";
 import { understandingReviewMutationSchema } from "../shared/contracts/reviews";
 import { responseChannelSchema } from "../shared/contracts/taxonomy";
@@ -16,7 +16,7 @@ describe("current input contracts", () => {
   });
 
   it("persists every citable customized-entry field with canonical pointers", () => {
-    const draft = entryDraftSchema.parse({
+    const draft = entrySubmissionSchema.parse({
       registrationType: "customized_existing",
       workTitle: "NARUTO",
       baseCharacterName: "うずまきナルト",
@@ -36,7 +36,7 @@ describe("current input contracts", () => {
   });
 
   it("requires a base character name for a customized entry", () => {
-    const result = entryDraftSchema.safeParse({
+    const result = entrySubmissionSchema.safeParse({
       registrationType: "customized_existing",
       workTitle: "NARUTO",
       characterName: "暁ナルト",
@@ -49,7 +49,7 @@ describe("current input contracts", () => {
   });
 
   it("accepts a customized villain preference without moral normalization", () => {
-    const result = entryDraftSchema.parse({
+    const result = entrySubmissionSchema.parse({
       registrationType: "customized_existing",
       workTitle: "架空作品",
       baseCharacterName: "悪役A",
@@ -77,14 +77,14 @@ describe("current input contracts", () => {
       characterBasicInfo: "自分の価値観に忠実で、未知の世界を旅する人物。",
       preference: {},
     };
-    const result = entryDraftSchema.parse(submission);
+    const result = entrySubmissionSchema.parse(submission);
     expect(result.preferenceContext).toBeUndefined();
     expect(result.referenceMaterial).toBeUndefined();
     expect(result.preference.responseChannels).toEqual([]);
   });
 
   it("requires basic character information for an original character", () => {
-    const result = entryDraftSchema.safeParse({
+    const result = entrySubmissionSchema.safeParse({
       registrationType: "original",
       characterName: "オリジナルA",
       preference: { responseChannels: [] },
@@ -112,7 +112,7 @@ describe("current input contracts", () => {
   });
 
   it("rejects removed compatibility fields", () => {
-    const result = entryDraftSchema.safeParse({
+    const result = entrySubmissionSchema.safeParse({
       schemaVersion: "2",
       registrationType: "original",
       characterName: "旧形式",

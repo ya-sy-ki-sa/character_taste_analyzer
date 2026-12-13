@@ -26,7 +26,7 @@ import { reconcileGenerationValidation, validateGenerationCoverage } from "./val
 // Responses API counts reasoning tokens toward this limit as well as the generated JSON.
 const GENERATION_MAX_OUTPUT_TOKENS = 25_000;
 
-export async function validateGeneratedCandidate(
+async function validateGeneratedCandidate(
   env: Env,
   llm: LlmProvider,
   ownerUserId: string,

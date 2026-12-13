@@ -3,7 +3,7 @@ import { SYSTEM_INSTRUCTION } from "./analysis";
 import { UNDERSTANDING_SEMANTIC_AUDIT_INSTRUCTION } from "./semantic-audit";
 export const UNDERSTANDING_INFORMATION_POLICY = "understanding-information/v1.7.0";
 
-export const UNDERSTANDING_COMPLETENESS_INSTRUCTION = `[TASK:UNDERSTANDING_COVERAGE]
+const UNDERSTANDING_COMPLETENESS_INSTRUCTION = `[TASK:UNDERSTANDING_COVERAGE]
 キャラクター像の7項目をそれぞれ検討する。
 [ASPECTS]
 ${Object.entries(understandingAspectLabels)
@@ -16,7 +16,7 @@ ${Object.entries(understandingAspectLabels)
 - 「不明」「確認できません」等の代替文をsummaryに入れない。
 - 項目を埋めるための設定創作、ユーザー嗜好の人物事実への転用を禁止する。`;
 
-export const UNDERSTANDING_INFORMATION_INSTRUCTION = `[TASK:INFORMATION_AUDIT]
+const UNDERSTANDING_INFORMATION_INSTRUCTION = `[TASK:INFORMATION_AUDIT]
 改訂後の人物像の7項目すべてについて、情報量を独立監査する。
 [DEFINITIONS:INFORMATION_KIND]
 - concrete := 具体的な人物描写と対応するassertionがある。行動・目的・重視するもの・関わり方・表現等が分かること。
@@ -43,7 +43,7 @@ export const UNDERSTANDING_INFORMATION_INSTRUCTION = `[TASK:INFORMATION_AUDIT]
 - 「友達以上と読むのはユーザーの解釈であり公式設定ではない」のみ → attribution_only。
 - ユーザー解釈として「人物Aが人物Bの肩書きより本人を見て遠慮なく接する」→ 対応するassertionとともにconcreteを許容。`;
 
-export const UNDERSTANDING_SOURCE_INSTRUCTION = `[INPUT_MAPPING:UNDERSTANDING]
+const UNDERSTANDING_SOURCE_INSTRUCTION = `[INPUT_MAPPING:UNDERSTANDING]
 - 既成の一般的な基本像 := システム収集済み公開情報＋利用可能なモデル知識。
 - 既成（カスタム）のbase stage := baseCharacterNameを元キャラクター名として基本像を構成。
 - 既成（カスタム）のtarget stage := characterNameをカスタム後の名前として扱う。
@@ -56,7 +56,7 @@ export const UNDERSTANDING_SOURCE_INSTRUCTION = `[INPUT_MAPPING:UNDERSTANDING]
 - 出所を混同しない。
 - 嗜好入力は意図的に含まれていない。人物の事実・解釈とユーザーが好きな属性を混同しない。`;
 
-export const UNDERSTANDING_AUDIT_INSTRUCTION = `[TASK:UNDERSTANDING_AUDIT]
+const UNDERSTANDING_AUDIT_INSTRUCTION = `[TASK:UNDERSTANDING_AUDIT]
 - 理解候補を元資料と照合し、根拠のない断定・カスタム差分の誤りを訂正する。
 - 完全な改訂候補を返す。嗜好は分析しない。
 [INVARIANTS:UNDERSTANDING_AUDIT]
