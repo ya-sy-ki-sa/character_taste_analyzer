@@ -56,14 +56,14 @@
   },
   "dependencies": {
     "@hono/zod-openapi": "1.6.4",
-    "@tanstack/react-query": "5.108.7",
+    "@tanstack/react-query": "5.108.9",
     "entities": "9.0.0",
     "graphology": "0.26.0",
     "graphology-layout-forceatlas2": "0.10.1",
-    "hono": "5.0.1",
+    "hono": "5.0.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "react-router-dom": "7.18.7",
+    "react-router-dom": "7.18.8",
     "sigma": "3.0.3",
     "zod": "4.6.7"
   },
